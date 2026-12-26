@@ -1,0 +1,1182 @@
+{
+"after": {
+"en": "after",
+"es": "Después"
+},
+"airplane": {
+"en": "airplane",
+"es": "Avión"
+},
+"all": {
+"en": "all",
+"es": "Todo"
+},
+"alligator": {
+"en": "alligator",
+"es": "Caimán"
+},
+"animal": {
+"en": "animal",
+"es": "Animal"
+},
+"another": {
+"en": "another",
+"es": "Otro"
+},
+"any": {
+"en": "any",
+"es": "Cualquier"
+},
+"apple": {
+"en": "apple",
+"es": "Manzana"
+},
+"arm": {
+"en": "arm",
+"es": "Brazo"
+},
+"aunt": {
+"en": "aunt",
+"es": "Tía"
+},
+"awake": {
+"en": "awake",
+"es": "Despierto"
+},
+"backyard": {
+"en": "backyard",
+"es": "Patio trasero"
+},
+"bad": {
+"en": "bad",
+"es": "Malo"
+},
+"balloon": {
+"en": "balloon",
+"es": "Globo"
+},
+"bath": {
+"en": "bath",
+"es": "Baño"
+},
+"because": {
+"en": "because",
+"es": "Porque"
+},
+"bed": {
+"en": "bed",
+"es": "Cama"
+},
+"bedroom": {
+"en": "bedroom",
+"es": "Dormitorio"
+},
+"bee": {
+"en": "bee",
+"es": "Abeja"
+},
+"before": {
+"en": "before",
+"es": "Antes"
+},
+"beside": {
+"en": "beside",
+"es": "Al lado"
+},
+"better": {
+"en": "better",
+"es": "Mejor"
+},
+"bird": {
+"en": "bird",
+"es": "Pájaro"
+},
+"black": {
+"en": "black",
+"es": "Negro"
+},
+"blow": {
+"en": "blow",
+"es": "Soplar"
+},
+"blue": {
+"en": "blue",
+"es": "Azul"
+},
+"boat": {
+"en": "boat",
+"es": "Barco"
+},
+"book": {
+"en": "book",
+"es": "Libro"
+},
+"boy": {
+"en": "boy",
+"es": "Niño"
+},
+"brother": {
+"en": "brother",
+"es": "Hermano"
+},
+"brown": {
+"en": "brown",
+"es": "Marrón"
+},
+"bug": {
+"en": "bug",
+"es": "Insecto"
+},
+"bye": {
+"en": "bye",
+"es": "Adiós"
+},
+"callonphone": {
+"en": "call on phone",
+"es": "Llamar por teléfono"
+},
+"can": {
+"en": "can",
+"es": "Poder"
+},
+"car": {
+"en": "car",
+"es": "Carro"
+},
+"carrot": {
+"en": "carrot",
+"es": "Zanahoria"
+},
+"cat": {
+"en": "cat",
+"es": "Gato"
+},
+"cereal": {
+"en": "cereal",
+"es": "Cereal"
+},
+"chair": {
+"en": "chair",
+"es": "Silla"
+},
+"cheek": {
+"en": "cheek",
+"es": "Mejilla"
+},
+"child": {
+"en": "child",
+"es": "Niño/a"
+},
+"chin": {
+"en": "chin",
+"es": "Barbilla"
+},
+"chocolate": {
+"en": "chocolate",
+"es": "Chocolate"
+},
+"clean": {
+"en": "clean",
+"es": "Limpio"
+},
+"close": {
+"en": "close",
+"es": "Cerrar"
+},
+"closet": {
+"en": "closet",
+"es": "Clóset"
+},
+"cloud": {
+"en": "cloud",
+"es": "Nube"
+},
+"clown": {
+"en": "clown",
+"es": "Payaso"
+},
+"cow": {
+"en": "cow",
+"es": "Vaca"
+},
+"cowboy": {
+"en": "cowboy",
+"es": "Vaquero"
+},
+"cry": {
+"en": "cry",
+"es": "Llorar"
+},
+"cut": {
+"en": "cut",
+"es": "Cortar"
+},
+"cute": {
+"en": "cute",
+"es": "Lindo"
+},
+"dad": {
+"en": "dad",
+"es": "Papá"
+},
+"dance": {
+"en": "dance",
+"es": "Bailar"
+},
+"dirty": {
+"en": "dirty",
+"es": "Sucio"
+},
+"dog": {
+"en": "dog",
+"es": "Perro"
+},
+"doll": {
+"en": "doll",
+"es": "Muñeca"
+},
+"donkey": {
+"en": "donkey",
+"es": "Burro"
+},
+"down": {
+"en": "down",
+"es": "Abajo"
+},
+"drawer": {
+"en": "drawer",
+"es": "Cajón"
+},
+"drink": {
+"en": "drink",
+"es": "Beber"
+},
+"drop": {
+"en": "drop",
+"es": "Soltar"
+},
+"dry": {
+"en": "dry",
+"es": "Seco"
+},
+"dryer": {
+"en": "dryer",
+"es": "Secadora"
+},
+"duck": {
+"en": "duck",
+"es": "Pato"
+},
+"ear": {
+"en": "ear",
+"es": "Oreja"
+},
+"elephant": {
+"en": "elephant",
+"es": "Elefante"
+},
+"empty": {
+"en": "empty",
+"es": "Vacío"
+},
+"every": {
+"en": "every",
+"es": "Cada"
+},
+"eye": {
+"en": "eye",
+"es": "Ojo"
+},
+"face": {
+"en": "face",
+"es": "Cara"
+},
+"fall": {
+"en": "fall",
+"es": "Caer"
+},
+"farm": {
+"en": "farm",
+"es": "Granja"
+},
+"fast": {
+"en": "fast",
+"es": "Rápido"
+},
+"feet": {
+"en": "feet",
+"es": "Pies"
+},
+"find": {
+"en": "find",
+"es": "Encontrar"
+},
+"fine": {
+"en": "fine",
+"es": "Bien"
+},
+"finger": {
+"en": "finger",
+"es": "Dedo"
+},
+"finish": {
+"en": "finish",
+"es": "Terminar"
+},
+"fireman": {
+"en": "fireman",
+"es": "Bombero"
+},
+"first": {
+"en": "first",
+"es": "Primero"
+},
+"fish": {
+"en": "fish",
+"es": "Pez"
+},
+"flag": {
+"en": "flag",
+"es": "Bandera"
+},
+"flower": {
+"en": "flower",
+"es": "Flor"
+},
+"food": {
+"en": "food",
+"es": "Comida"
+},
+"for": {
+"en": "for",
+"es": "Para"
+},
+"frenchfries": {
+"en": "french fries",
+"es": "Papas fritas"
+},
+"frog": {
+"en": "frog",
+"es": "Rana"
+},
+"garbage": {
+"en": "garbage",
+"es": "Basura"
+},
+"gift": {
+"en": "gift",
+"es": "Regalo"
+},
+"giraffe": {
+"en": "giraffe",
+"es": "Jirafa"
+},
+"girl": {
+"en": "girl",
+"es": "Niña"
+},
+"give": {
+"en": "give",
+"es": "Dar"
+},
+"glasswindow": {
+"en": "window",
+"es": "Ventana"
+},
+"go": {
+"en": "go",
+"es": "Ir"
+},
+"goose": {
+"en": "goose",
+"es": "Ganso"
+},
+"grandma": {
+"en": "grandma",
+"es": "Abuela"
+},
+"grandpa": {
+"en": "grandpa",
+"es": "Abuelo"
+},
+"grass": {
+"en": "grass",
+"es": "Pasto"
+},
+"green": {
+"en": "green",
+"es": "Verde"
+},
+"gum": {
+"en": "gum",
+"es": "Chicle"
+},
+"hair": {
+"en": "hair",
+"es": "Cabello"
+},
+"happy": {
+"en": "happy",
+"es": "Feliz"
+},
+"hat": {
+"en": "hat",
+"es": "Sombrero"
+},
+"hate": {
+"en": "hate",
+"es": "Odiar"
+},
+"have": {
+"en": "have",
+"es": "Tener"
+},
+"haveto": {
+"en": "have to",
+"es": "Tener que"
+},
+"head": {
+"en": "head",
+"es": "Cabeza"
+},
+"hear": {
+"en": "hear",
+"es": "Oír"
+},
+"helicopter": {
+"en": "helicopter",
+"es": "Helicóptero"
+},
+"hello": {
+"en": "hello",
+"es": "Hola"
+},
+"hen": {
+"en": "hen",
+"es": "Gallina"
+},
+"hesheit": {
+"en": "he/she/it",
+"es": "Él/ella"
+},
+"hide": {
+"en": "hide",
+"es": "Esconder"
+},
+"high": {
+"en": "high",
+"es": "Alto"
+},
+"home": {
+"en": "home",
+"es": "Casa"
+},
+"horse": {
+"en": "horse",
+"es": "Caballo"
+},
+"hot": {
+"en": "hot",
+"es": "Caliente"
+},
+"hungry": {
+"en": "hungry",
+"es": "Hambre"
+},
+"icecream": {
+"en": "ice cream",
+"es": "Helado"
+},
+"if": {
+"en": "if",
+"es": "Si"
+},
+"into": {
+"en": "into",
+"es": "Dentro de"
+},
+"jacket": {
+"en": "jacket",
+"es": "Chaqueta"
+},
+"jeans": {
+"en": "jeans",
+"es": "Jeans"
+},
+"jump": {
+"en": "jump",
+"es": "Saltar"
+},
+"kiss": {
+"en": "kiss",
+"es": "Beso"
+},
+"kitty": {
+"en": "kitty",
+"es": "Gatito"
+},
+"lamp": {
+"en": "lamp",
+"es": "Lámpara"
+},
+"later": {
+"en": "later",
+"es": "Más tarde"
+},
+"like": {
+"en": "like",
+"es": "Gustar"
+},
+"lion": {
+"en": "lion",
+"es": "León"
+},
+"lips": {
+"en": "lips",
+"es": "Labios"
+},
+"listen": {
+"en": "listen",
+"es": "Escuchar"
+},
+"look": {
+"en": "look",
+"es": "Mirar"
+},
+"loud": {
+"en": "loud",
+"es": "Fuerte"
+},
+"mad": {
+"en": "mad",
+"es": "Enojado"
+},
+"make": {
+"en": "make",
+"es": "Hacer"
+},
+"man": {
+"en": "man",
+"es": "Hombre"
+},
+"many": {
+"en": "many",
+"es": "Muchos"
+},
+"milk": {
+"en": "milk",
+"es": "Leche"
+},
+"minemy": {
+"en": "mine/my",
+"es": "Mío/mi"
+},
+"mitten": {
+"en": "mitten",
+"es": "Mitón"
+},
+"mom": {
+"en": "mom",
+"es": "Mamá"
+},
+"moon": {
+"en": "moon",
+"es": "Luna"
+},
+"morning": {
+"en": "morning",
+"es": "Mañana"
+},
+"mouse": {
+"en": "mouse",
+"es": "Ratón"
+},
+"mouth": {
+"en": "mouth",
+"es": "Boca"
+},
+"nap": {
+"en": "nap",
+"es": "Siesta"
+},
+"napkin": {
+"en": "napkin",
+"es": "Servilleta"
+},
+"night": {
+"en": "night",
+"es": "Noche"
+},
+"no": {
+"en": "no",
+"es": "No"
+},
+"noisy": {
+"en": "noisy",
+"es": "Ruidoso"
+},
+"nose": {
+"en": "nose",
+"es": "Nariz"
+},
+"not": {
+"en": "not",
+"es": "No (negación)"
+},
+"now": {
+"en": "now",
+"es": "Ahora"
+},
+"nuts": {
+"en": "nuts",
+"es": "Nueces"
+},
+"old": {
+"en": "old",
+"es": "Viejo"
+},
+"on": {
+"en": "on",
+"es": "Encima"
+},
+"open": {
+"en": "open",
+"es": "Abrir"
+},
+"orange": {
+"en": "orange",
+"es": "Naranja"
+},
+"outside": {
+"en": "outside",
+"es": "Afuera"
+},
+"owie": {
+"en": "owie",
+"es": "Pupa"
+},
+"owl": {
+"en": "owl",
+"es": "Búho"
+},
+"pajamas": {
+"en": "pajamas",
+"es": "Pijama"
+},
+"pen": {
+"en": "pen",
+"es": "Bolígrafo"
+},
+"pencil": {
+"en": "pencil",
+"es": "Lápiz"
+},
+"penny": {
+"en": "penny",
+"es": "Moneda"
+},
+"person": {
+"en": "person",
+"es": "Persona"
+},
+"pig": {
+"en": "pig",
+"es": "Cerdo"
+},
+"pizza": {
+"en": "pizza",
+"es": "Pizza"
+},
+"please": {
+"en": "please",
+"es": "Por favor"
+},
+"police": {
+"en": "police",
+"es": "Policía"
+},
+"pool": {
+"en": "pool",
+"es": "Piscina"
+},
+"potty": {
+"en": "potty",
+"es": "Baño (bebé)"
+},
+"pretend": {
+"en": "pretend",
+"es": "Fingir"
+},
+"pretty": {
+"en": "pretty",
+"es": "Bonito"
+},
+"puppy": {
+"en": "puppy",
+"es": "Cachorro"
+},
+"puzzle": {
+"en": "puzzle",
+"es": "Rompecabezas"
+},
+"quiet": {
+"en": "quiet",
+"es": "Silencio"
+},
+"radio": {
+"en": "radio",
+"es": "Radio"
+},
+"rain": {
+"en": "rain",
+"es": "Lluvia"
+},
+"read": {
+"en": "read",
+"es": "Leer"
+},
+"red": {
+"en": "red",
+"es": "Rojo"
+},
+"refrigerator": {
+"en": "refrigerator",
+"es": "Refrigerador"
+},
+"ride": {
+"en": "ride",
+"es": "Montar"
+},
+"room": {
+"en": "room",
+"es": "Cuarto"
+},
+"sad": {
+"en": "sad",
+"es": "Triste"
+},
+"same": {
+"en": "same",
+"es": "Igual"
+},
+"say": {
+"en": "say",
+"es": "Decir"
+},
+"scissors": {
+"en": "scissors",
+"es": "Tijeras"
+},
+"see": {
+"en": "see",
+"es": "Ver"
+},
+"shhh": {
+"en": "shhh",
+"es": "Shhh"
+},
+"shirt": {
+"en": "shirt",
+"es": "Camisa"
+},
+"shoe": {
+"en": "shoe",
+"es": "Zapato"
+},
+"shower": {
+"en": "shower",
+"es": "Ducha"
+},
+"sick": {
+"en": "sick",
+"es": "Enfermo"
+},
+"sleep": {
+"en": "sleep",
+"es": "Dormir"
+},
+"sleepy": {
+"en": "sleepy",
+"es": "Con sueño"
+},
+"smile": {
+"en": "smile",
+"es": "Sonrisa"
+},
+"snack": {
+"en": "snack",
+"es": "Merienda"
+},
+"snow": {
+"en": "snow",
+"es": "Nieve"
+},
+"stairs": {
+"en": "stairs",
+"es": "Escaleras"
+},
+"stay": {
+"en": "stay",
+"es": "Quedarse"
+},
+"sticky": {
+"en": "sticky",
+"es": "Pegajoso"
+},
+"store": {
+"en": "store",
+"es": "Tienda"
+},
+"story": {
+"en": "story",
+"es": "Historia"
+},
+"stuck": {
+"en": "stuck",
+"es": "Atascado"
+},
+"sun": {
+"en": "sun",
+"es": "Sol"
+},
+"table": {
+"en": "table",
+"es": "Mesa"
+},
+"talk": {
+"en": "talk",
+"es": "Hablar"
+},
+"taste": {
+"en": "taste",
+"es": "Probar"
+},
+"thankyou": {
+"en": "thank you",
+"es": "Gracias"
+},
+"that": {
+"en": "that",
+"es": "Eso"
+},
+"there": {
+"en": "there",
+"es": "Allí"
+},
+"think": {
+"en": "think",
+"es": "Pensar"
+},
+"thirsty": {
+"en": "thirsty",
+"es": "Sed"
+},
+"tiger": {
+"en": "tiger",
+"es": "Tigre"
+},
+"time": {
+"en": "time",
+"es": "Tiempo"
+},
+"tomorrow": {
+"en": "tomorrow",
+"es": "Mañana (día siguiente)"
+},
+"tongue": {
+"en": "tongue",
+"es": "Lengua"
+},
+"tooth": {
+"en": "tooth",
+"es": "Diente"
+},
+"toothbrush": {
+"en": "toothbrush",
+"es": "Cepillo de dientes"
+},
+"touch": {
+"en": "touch",
+"es": "Tocar"
+},
+"toy": {
+"en": "toy",
+"es": "Juguete"
+},
+"tree": {
+"en": "tree",
+"es": "Árbol"
+},
+"uncle": {
+"en": "uncle",
+"es": "Tío"
+},
+"underwear": {
+"en": "underwear",
+"es": "Ropa interior"
+},
+"up": {
+"en": "up",
+"es": "Arriba"
+},
+"vacuum": {
+"en": "vacuum",
+"es": "Aspiradora"
+},
+"wait": {
+"en": "wait",
+"es": "Esperar"
+},
+"wake": {
+"en": "wake",
+"es": "Despertar"
+},
+"water": {
+"en": "water",
+"es": "Agua"
+},
+"wet": {
+"en": "wet",
+"es": "Mojado"
+},
+"weus": {
+"en": "we/us",
+"es": "Nosotros"
+},
+"where": {
+"en": "where",
+"es": "Dónde"
+},
+"white": {
+"en": "white",
+"es": "Blanco"
+},
+"who": {
+"en": "who",
+"es": "Quién"
+},
+"why": {
+"en": "why",
+"es": "Por qué"
+},
+"will": {
+"en": "will",
+"es": "Futuro (will)"
+},
+"wolf": {
+"en": "wolf",
+"es": "Lobo"
+},
+"yellow": {
+"en": "yellow",
+"es": "Amarillo"
+},
+"yes": {
+"en": "yes",
+"es": "Sí"
+},
+"yesterday": {
+"en": "yesterday",
+"es": "Ayer"
+},
+"yourself": {
+"en": "yourself",
+"es": "Tú mismo"
+},
+"yucky": {
+"en": "yucky",
+"es": "Asqueroso"
+},
+"zebra": {
+"en": "zebra",
+"es": "Cebra"
+},
+"zipper": {
+"en": "zipper",
+"es": "Cierre"
+},
+"big": {
+"en": "big",
+"es": "Grande"
+},
+"bring": {
+"en": "bring",
+"es": "Traer"
+},
+"but": {
+"en": "but",
+"es": "Pero"
+},
+"buy": {
+"en": "buy",
+"es": "Comprar"
+},
+"careful": {
+"en": "careful",
+"es": "Cuidado"
+},
+"cold": {
+"en": "cold",
+"es": "Frío"
+},
+"day": {
+"en": "day",
+"es": "Día"
+},
+"doctor": {
+"en": "doctor",
+"es": "Doctor"
+},
+"dont": {
+"en": "don't",
+"es": "No (hacer)"
+},
+"eat": {
+"en": "eat",
+"es": "Comer"
+},
+"friend": {
+"en": "friend",
+"es": "Amigo"
+},
+"get": {
+"en": "get",
+"es": "Obtener"
+},
+"good": {
+"en": "good",
+"es": "Bueno"
+},
+"help": {
+"en": "help",
+"es": "Ayuda"
+},
+"how": {
+"en": "how",
+"es": "Cómo"
+},
+"hurt": {
+"en": "hurt",
+"es": "Dolor"
+},
+"last": {
+"en": "last",
+"es": "Último"
+},
+"little": {
+"en": "little",
+"es": "Pequeño"
+},
+"love": {
+"en": "love",
+"es": "Amor"
+},
+"more": {
+"en": "more",
+"es": "Más"
+},
+"need": {
+"en": "need",
+"es": "Necesitar"
+},
+"new": {
+"en": "new",
+"es": "Nuevo"
+},
+"nice": {
+"en": "nice",
+"es": "Agradable"
+},
+"other": {
+"en": "other",
+"es": "Otro"
+},
+"people": {
+"en": "people",
+"es": "Gente"
+},
+"play": {
+"en": "play",
+"es": "Jugar"
+},
+"put": {
+"en": "put",
+"es": "Poner"
+},
+"run": {
+"en": "run",
+"es": "Correr"
+},
+"scared": {
+"en": "scared",
+"es": "Asustado"
+},
+"show": {
+"en": "show",
+"es": "Mostrar"
+},
+"sit": {
+"en": "sit",
+"es": "Sentarse"
+},
+"so": {
+"en": "so",
+"es": "Entonces"
+},
+"some": {
+"en": "some",
+"es": "Algunos"
+},
+"stop": {
+"en": "stop",
+"es": "Parar"
+},
+"teacher": {
+"en": "teacher",
+"es": "Maestro"
+},
+"tired": {
+"en": "tired",
+"es": "Cansado"
+},
+"today": {
+"en": "today",
+"es": "Hoy"
+},
+"tonight": {
+"en": "tonight",
+"es": "Esta noche"
+},
+"too": {
+"en": "too",
+"es": "También"
+},
+"walk": {
+"en": "walk",
+"es": "Caminar"
+},
+"want": {
+"en": "want",
+"es": "Querer"
+},
+"what": {
+"en": "what",
+"es": "Qué"
+},
+"when": {
+"en": "when",
+"es": "Cuándo"
+},
+"which": {
+"en": "which",
+"es": "Cuál"
+},
+"work": {
+"en": "work",
+"es": "Trabajar"
+},
+"write": {
+"en": "write",
+"es": "Escribir"
+}
+}

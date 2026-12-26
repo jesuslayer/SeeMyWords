@@ -1,0 +1,26 @@
+name: I'm Deaf and want to give feedback
+description: Tell us anything. Short is fine.
+title: "Deaf feedback: "
+labels: ["deaf-feedback"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. Write in any way that is comfortable for you. English or Spanish. Simple words are fine.
+        This page is public. Do not write private information.
+  - type: textarea
+    id: feedback
+    attributes:
+      label: What do you think?
+      description: For example - is this useful? What is wrong? What should we change? What should we stop doing?
+    validations:
+      required: true
+  - type: textarea
+    id: name_direction
+    attributes:
+      label: The name "SeeMyWords" and the direction of the project
+  - type: dropdown
+    id: contact
+    attributes:
+      label: May we ask you more questions here?
+      options: ["Yes", "No"]

@@ -1,0 +1,32 @@
+name: New sign
+description: Ask for a word, or offer a sign you taught.
+title: "New sign: "
+labels: ["new-sign"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Read [PRIVACY.md](../blob/HEAD/PRIVACY.md) first. Files attached here are public: anyone can download them.
+        Movement data may identify you. You do not need to attach a file.
+  - type: input
+    id: word
+    attributes:
+      label: Word
+    validations:
+      required: true
+  - type: dropdown
+    id: who
+    attributes:
+      label: I am
+      options: ["Deaf", "Hard of hearing", "Fluent signer", "Learner", "Prefer not to say"]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Notes (region or variant, main hand, contribution code if you share a file)
+  - type: checkboxes
+    id: consent
+    attributes:
+      label: Only if you attach a file
+      options:
+        - label: The signing in the file is my own, and I am 18 or older.
+        - label: I agree that the file is public and may be used to train models, under CC BY 4.0.

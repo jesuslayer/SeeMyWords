@@ -1,0 +1,18 @@
+{
+ "partes": [
+  [
+   "/blocks.1/Mul_4_output_0",
+   "media"
+  ],
+  [
+   "/blocks.3/Mul_1_output_0",
+   "media"
+  ]
+ ],
+ "modelo_sha256": "add0e609bf1c8d4ebbe82c68b78323f847c638e8421333cdc90bb1c0c696f3ba",
+ "umbral_pocas": 0.863,
+ "umbral_muchas": 0.895,
+ "margen": 0.02,
+ "umbral_toma": 0.745,
+ "corte_dudosa": 0.829
+}

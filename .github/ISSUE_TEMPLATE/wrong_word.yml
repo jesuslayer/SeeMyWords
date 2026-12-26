@@ -1,0 +1,30 @@
+name: Wrong word
+description: The app showed the wrong word, or no word.
+title: "Wrong word: "
+labels: ["wrong-word"]
+body:
+  - type: markdown
+    attributes:
+      value: "Short answers are fine. English or Spanish. Do not post videos of other people."
+  - type: input
+    id: signed
+    attributes:
+      label: What did you sign?
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What did the app show?
+      description: Write "nothing" if no word appeared.
+    validations:
+      required: true
+  - type: dropdown
+    id: hand
+    attributes:
+      label: Main hand
+      options: ["Right", "Left", "Prefer not to say"]
+  - type: textarea
+    id: notes
+    attributes:
+      label: Anything else? (light, camera, region or variant of the sign)

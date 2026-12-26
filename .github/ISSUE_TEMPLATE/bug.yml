@@ -1,0 +1,25 @@
+name: Bug
+description: Something in the app does not work.
+title: "Bug: "
+labels: ["bug"]
+body:
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened?
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: What did you do before?
+  - type: input
+    id: version
+    attributes:
+      label: Windows version and Python version
+  - type: textarea
+    id: error
+    attributes:
+      label: Error message
+      description: Remove your user name and personal folders before you paste it.
+      render: text

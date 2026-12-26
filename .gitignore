@@ -1,0 +1,34 @@
+# environments and caches
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+cache_*.pkl
+# secrets
+.env
+.env.*
+*.key
+*.pem
+id_*
+kaggle.json
+access_token
+# personal data: recordings, settings, exports
+ajustes.json
+mis_senas/
+data/
+data_*/
+datos_*/
+salidas/
+output/
+*.npy
+*.zip
+*.mp4
+*.srt
+# models are distributed through Releases, not git
+*.onnx
+*.tflite
+*.pt
+*.pth
+*.log
+Thumbs.db
+.DS_Store

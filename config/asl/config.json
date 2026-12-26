@@ -1,0 +1,12 @@
+{"language":"ASL","nombre":{"es":"ASL – 295 señas","en":"ASL – 295 signs"},"sequence_length":30,"model_file":"model.onnx",
+ "signs":["hello","thankyou","yes","no","please","bye","happy","sad","hungry","water"],
+ "idle_class":"_nada",
+ "labels":{"hello":"Hola","thankyou":"Gracias","yes":"Sí","no":"No","please":"Por favor","bye":"Adiós","happy":"Feliz","sad":"Triste","hungry":"Hambre","water":"Agua","_nada":""},
+ "kaggle":{"competition":"asl-signs"},
+ "modelo":{"tipo":"unificado","version":"2026-12-25","archivo":"unificado.onnx",
+   "sha256":"add0e609bf1c8d4ebbe82c68b78323f847c638e8421333cdc90bb1c0c696f3ba",
+   "datos":"unificado.json","personal":"personal.json"},
+ "etiquetas_archivo":"etiquetas_unificado.json",
+ "senas_activas":"todas",
+ "umbral":0.77,
+ "idioma_subtitulos":"es"}
