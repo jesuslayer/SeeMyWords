@@ -54,7 +54,7 @@ Please note:
 
 For most people. No Python needed. You need 64-bit Windows 10 (1903 or newer) or Windows 11, and a webcam. It has only been tested on Windows 11.
 
-1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.1/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.2/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Open it. No administrator password is needed.
 3. Start **SeeMyWords** from the Start menu. The sign model is already inside.
 
@@ -119,6 +119,8 @@ uv run --no-project --managed-python --python 3.11 tools\construir.py
 2. Sit so the camera sees you from the chest up. Both hands must stay in the picture.
 3. Press **Live subtitles**.
 4. Sign one word. Pause, or lower your hands. Then sign the next one.
+
+**Camera:** choose it by name in the **Camera** list. Programs that pretend to be a camera (OBS, for example) are in the list too.
 
 **Quality:** use **Normal**. **High** is slower and may miss signs.
 

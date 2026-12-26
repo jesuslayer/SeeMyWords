@@ -32,6 +32,7 @@ import landmarks
 import lengua
 import respaldo
 import segmentador
+import selector
 import tema
 from i18n import tr
 
@@ -525,6 +526,8 @@ class Ventana(tk.Toplevel):
         self.btn_terminar = ttk.Button(f, text=tr("e2.finish"), command=self._pulsar_terminar)
         self.btn_atras = ttk.Button(f, text=tr("e2.back"), command=self.pagina_palabra, style="E.TButton")
         self._botones: tuple = ()
+        self.caja_camara: selector.Caja | None = None  # built only if the camera has a problem
+        self._caja_puesta: tuple | None = None
         # smaller picture in a short window
         alto = self.winfo_height() if self.winfo_height() > 1 else self._px(760)
         alto = max(min(alto - self._px(290), self._vista_max[1]), self._px(150))
@@ -555,6 +558,8 @@ class Ventana(tk.Toplevel):
         if self.pagina != "grabar" or self.fase == "completo":
             return
         t = time.perf_counter() if t is None else t
+        if self.host.running and getattr(self.host, "problema", None) == "sin_imagen":
+            return  # nothing to record: the box offers another camera
         if self.fase in ("espera", "toma"):
             self.pausar()
         elif self.fase == "pausa":
@@ -768,7 +773,37 @@ class Ventana(tk.Toplevel):
         if self.pagina == "grabar" and not self.host.running:
             self._foto = None
             self.video.configure(image="", text=tr("e2.camera_off"))
+        self._pintar_problema()
         self._tareas["tic"] = self.after(30, self._tic)
+
+    def _pintar_problema(self) -> None:
+        """No picture, or always the same one: say it here, with a chooser. Saved takes stay."""
+        if self.pagina != "grabar":
+            return
+        ver = getattr(self.host, "problema", None)
+        if ver in ("sin_imagen", "ninguna"):
+            if self.toma.ocupada or self.fase in ("espera", "pausa"):
+                self._a_mano("")  # drop the take in progress only
+            self._foto = None
+            self.video.configure(image="", text="")
+        estado = (ver, self.host.cam) if ver else None
+        if estado == self._caja_puesta:
+            return
+        nuevo = self._caja_puesta is None
+        self._caja_puesta = estado
+        if estado is None:
+            self.caja_camara.pack_forget()
+            self.lbl_estado.pack(anchor="w", pady=2, after=self.lbl_puntos)
+            self.lbl_aviso.pack(anchor="w", pady=2, after=self.lbl_estado)
+            return
+        if self.caja_camara is None:
+            self.caja_camara = selector.Caja(self.cuerpo, self.host, "Card.E.TButton")
+        self.caja_camara.decir(ver)
+        self.caja_camara.pack(fill="x", pady=4, after=self.lbl_puntos)
+        self.lbl_estado.pack_forget()  # "Ready when you are" would not help, and the box needs the room
+        self.lbl_aviso.pack_forget()
+        if nuevo:
+            self.caja_camara.boton.focus_set()
 
     # ---------- step 2b: review (only for a take that looks different) ----------
     def pagina_revisar(self) -> None:

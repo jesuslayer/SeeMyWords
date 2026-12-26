@@ -22,7 +22,9 @@ OPCIONES = {
     "pos": ("abajo", "arriba"),
 }
 POR_DEFECTO: dict = {
-    "camara": "0", "calidad": "normal", "mascara": False,
+    "camara": "0",          # index; 0.2.1 reads only this one
+    "camara_nombre": "", "camara_id": "",  # which device it is (name, hash of its path)
+    "calidad": "normal", "mascara": False,
     "idioma_subs": "en", "idioma_ui": "en", "umbral": 0.55, "solo10": False,
     "tam": "grande", "pos": "abajo", "contraste": False,
     "ritmo": 1,            # 0 lento, 1 normal, 2 rápido
@@ -44,7 +46,9 @@ def _limpiar(crudo: object) -> dict:
         if k in OPCIONES:
             out[k] = v if v in OPCIONES[k] else defecto
         elif k == "camara":
-            out[k] = v if v in ("0", "1", "2", "3") else defecto
+            out[k] = v if isinstance(v, str) and v in map(str, range(32)) else defecto
+        elif k in ("camara_nombre", "camara_id"):
+            out[k] = v if isinstance(v, str) and len(v) <= 100 else defecto
         elif k == "umbral":
             try:
                 out[k] = min(UMBRAL_MAX, max(UMBRAL_MIN, round(float(v), 2)))

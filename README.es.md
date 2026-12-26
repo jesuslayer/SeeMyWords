@@ -55,7 +55,7 @@ Ten en cuenta:
 
 Para la mayoría de la gente. No necesitas Python. Necesitas Windows 10 de 64 bits (1903 o más nuevo) o Windows 11, y una cámara web. Solo se ha probado en Windows 11.
 
-1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.1/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.2/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Ábrelo. No pide contraseña de administrador.
 3. Abre **SeeMyWords** desde el menú Inicio. El modelo de señas ya viene dentro.
 
@@ -115,6 +115,8 @@ uv run --no-project --managed-python --python 3.11 tools\construir.py
 2. Que la cámara te vea del pecho hacia arriba, con las dos manos dentro de la imagen.
 3. Pulsa **Subtítulos en vivo**.
 4. Haz una seña, haz una pausa o baja las manos, y sigue con la próxima.
+
+**Cámara:** elígela por su nombre en la lista **Cámara**. Los programas que se hacen pasar por cámara (OBS, por ejemplo) también salen en la lista.
 
 **Calidad:** usa **Normal**. **Alta** es más lenta y puede perder señas.
 

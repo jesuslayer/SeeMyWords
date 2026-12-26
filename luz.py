@@ -1,4 +1,4 @@
-"""Warns when the camera picture is too dark to see the hands (common cause of "no subtitles")."""
+"""Looks at the raw camera picture: too dark to see the hands, or always exactly the same."""
 from __future__ import annotations
 
 import numpy as np
@@ -29,3 +29,18 @@ class AvisoLuz:
         elif t - self._desde >= (ESPERA_OFF if self.oscuro else ESPERA_ON):
             self.oscuro, self._desde = not self.oscuro, None
         return self.oscuro
+
+
+FIJA_S = 5.0  # a real camera always has some noise; an idle virtual one repeats the same picture
+
+
+class AvisoFijo:
+    def __init__(self) -> None:
+        self._previo: np.ndarray | None = None
+        self._desde = 0.0
+
+    def actualizar(self, frame_bgr: np.ndarray, t: float) -> bool:
+        """True once the picture has been exactly the same for FIJA_S seconds."""
+        if self._previo is None or not np.array_equal(frame_bgr, self._previo):
+            self._previo, self._desde = frame_bgr.copy(), t  # copy: the landmarks are drawn on the frame
+        return t - self._desde >= FIJA_S

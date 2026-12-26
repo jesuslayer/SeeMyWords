@@ -36,6 +36,7 @@ import numpy as np
 from PIL import Image, ImageTk
 
 import ajustes
+import camaras
 import capture
 import datos
 import ensenar
@@ -52,6 +53,7 @@ import rendimiento
 import frases
 import reconocedor
 import segmentador
+import selector
 import subtitulos
 import tema
 from i18n import tr
@@ -60,6 +62,7 @@ from version import VERSION
 RAIZ = Path(__file__).resolve().parent
 SALIDAS = datos.salidas(RAIZ)
 ANCHO, ALTO = 640, 480  # a 480p la webcam da ~30 fps (a 720p ~10)
+SIN_IMAGEN_S = 6.0  # no frame for this long: say so
 
 QUALITY = {"rapida": 0, "normal": 1, "alta": 2}
 # ritmo de señas -> (cuadros quieta, cuadros sin manos) del Segmentador
@@ -149,42 +152,63 @@ class Vivo:
 class Worker(threading.Thread):
     """Hilo que lee la cámara, corre Holistic y deja el último frame en una cola."""
 
-    def __init__(self, app: "App", camera: int, complexity: int, refine: bool = False) -> None:
+    def __init__(self, app: "App", camera: int, complexity: int, refine: bool = False,
+                 sesion_id: int = 0, anterior: "Worker | None" = None) -> None:
         super().__init__(daemon=True)
         self.app, self.camera, self.complexity, self.refine = app, camera, complexity, refine
+        self.sesion_id, self.anterior = sesion_id, anterior
         self.stop_event = threading.Event()
 
+    def _push(self, item: dict[str, Any]) -> None:
+        self.app.push(item, self.sesion_id)
+
     def run(self) -> None:
+        try:
+            self._camara()
+        except Exception as exc:  # a dead thread must not leave "Opening camera" for ever
+            print("Camera thread failed:", exc)
+            self._push({"error": self.camera})
+
+    def _camara(self) -> None:
+        if self.anterior is not None:
+            self.anterior.join(3)  # it has to free this camera first (waits here, not in the window)
+            self.anterior = None
+        if self.stop_event.is_set():
+            return
         cap = capture.open_camera(self.camera, ANCHO, ALTO)
         try:
             if not cap.isOpened():
-                self.app.push({"error": self.camera})
+                self._push({"error": self.camera})
                 return
             fps = capture.FPSCounter()
             aviso_luz = luz.AvisoLuz()
             aviso_lento = lento.AvisoLento()
+            aviso_fijo = luz.AvisoFijo()
             cubrir = None  # se crea aquí (hilo propio): el contexto OpenGL es del hilo
             vivo: Vivo | None = None  # subtítulos en vivo (también en este hilo)
             with capture.create_holistic(self.complexity, refine_face=self.refine) as holistic:
                 while not self.stop_event.is_set():
                     ok, frame = cap.read()
-                    if not ok:
-                        self.app.push({"error": self.camera})
+                    if self.stop_event.is_set():  # read() may return long after we were abandoned
                         return
+                    if not ok:
+                        self._push({"error": self.camera})
+                        return
+                    igual = aviso_fijo.actualizar(frame, time.perf_counter())
                     oscuro = aviso_luz.actualizar(frame, time.perf_counter())  # raw frame, before drawing
                     ocultar = self.app.hide_face
                     if ocultar and cubrir is None:
                         try:
                             cubrir = privacidad.CubrirRostro(frame.shape[1], frame.shape[0])
                         except Exception as exc:  # sin máscara no se muestra nada
-                            self.app.push({"mask_error": str(exc)})
+                            self._push({"mask_error": str(exc)})
                             return
                     if self.app.subs_on and vivo is None:
                         try:
                             vivo = Vivo(self.app.cfg, self.app.aj["ritmo"], self.app.version_capa)
                         except Exception as exc:  # falta el modelo, etc.
                             self.app.subs_on = False
-                            self.app.push({"modelo_error": str(exc)})
+                            self._push({"modelo_error": str(exc)})
                             continue
                     elif not self.app.subs_on:
                         vivo = None
@@ -197,7 +221,9 @@ class Worker(threading.Thread):
                                             {**self.app.opciones(), "oscuro": oscuro})
                     # a flag only: the window shows it, it never goes into the picture or the files
                     item["lento"] = aviso_lento.actualizar(item["fps"], time.perf_counter(), oscuro)
-                    self.app.push(item)
+                    item["oscuro"] = oscuro
+                    item["igual"] = igual
+                    self._push(item)
         finally:
             cap.release()
 
@@ -276,6 +302,10 @@ class App:
         self.root = root
         self.q: queue.Queue[dict[str, Any]] = queue.Queue(maxsize=1)
         self.worker: Worker | None = None
+        self.sesion_id = 0       # changes at every start and stop: older threads are ignored
+        self._hilos: dict[int, Worker] = {}  # last thread of each camera
+        self._ultimo_cuadro: float | None = None
+        self.problema: str | None = None  # "sin_imagen" | "igual" | "ninguna"
         self.aj: dict[str, Any] = ajustes.cargar()   # fuente de verdad de lo que ve el panel
         if self.aj["vocab"] not in dict(lengua.vocabularios()):
             self.aj["vocab"] = "asl"
@@ -285,9 +315,13 @@ class App:
         self.guardar_ajustes = guardar_ajustes
         self._guardado: dict | None = None
         i18n.set_idioma(self.aj["idioma_ui"])
+        self.camaras: list[camaras.Camara] = []
+        self.cam: camaras.Camara | None = None
+        self.listar_camaras()
         self.show_hands = self.show_face = self.show_pose = True  # leídos desde el hilo
         self.hide_face = bool(self.aj["mascara"])  # máscara (leído desde el hilo)
         self.subs_on = False  # subtítulos en vivo (leído desde el hilo)
+        self._oscuro = False
         self._photo: ImageTk.PhotoImage | None = None  # referencia para que no lo borre el GC
         # teach screen
         self.ventana: ensenar.Ventana | None = None
@@ -298,7 +332,7 @@ class App:
         self.obs = exportar.EscritorTexto(SALIDAS / "obs_subtitulo.txt")
         self.prueba: prueba_usuario.PruebaUsuario | None = None
         self._build_ui()
-        if umbral_nuevo:
+        if umbral_nuevo or self.aj["camara_nombre"]:
             self._guardar()
         self.root.protocol("WM_DELETE_WINDOW", self.on_close)
         # atajos del modo prueba (solo actúan con la prueba activa)
@@ -401,11 +435,8 @@ class App:
 
         caja = self._tarjeta(side)
         self._texto(caja, "camera", "Head.Card.TLabel")
-        self.cam_var = tk.StringVar(value=self.aj["camara"])
-        cam = ttk.Combobox(caja, textvariable=self.cam_var, values=["0", "1", "2", "3"],
-                           state="readonly", style="Card.TCombobox", font=tema.fuente(10))
-        cam.pack(fill="x")
-        cam.bind("<<ComboboxSelected>>", lambda _e: (self._set("camara", self.cam_var.get()), self.restart()))
+        self.selector = selector.Selector(caja, self)
+        self.selector.pack(fill="x")
         self._texto(caja, "quality", "Head.Card.TLabel")
         self.combo_calidad = self._combo(caja, "calidad", tuple(QUALITY), "quality", self.restart)
         self.combo_calidad.pack(fill="x")
@@ -458,6 +489,68 @@ class App:
             wraplength=max(min(e.width - px(40), px(440)), 100)))
         self.video.bind("<Button-1>", lambda _e: self.video.focus_set())
         self._build_aviso_lento()
+        self.caja_camara = selector.Caja(self.root, self)
+        self._caja_puesta: tuple | None = None  # None = hidden
+
+    # ---------- which camera ----------
+    def listar_camaras(self) -> None:
+        """Reads the device names (opens nothing) and finds the saved camera among them."""
+        self.camaras = camaras.listar()
+        cam, recordar = camaras.elegir(self.camaras, self.aj["camara"], self.aj["camara_nombre"],
+                                       self.aj["camara_id"])
+        self.cam = cam
+        if cam is not None:
+            self.aj["camara"] = str(cam.indice)
+            if recordar:
+                self.aj["camara_nombre"], self.aj["camara_id"] = cam.nombre, cam.huella
+
+    def elegir_camara(self, cam: camaras.Camara) -> None:
+        """The user picked one: remember it and use it right away if the camera was wanted."""
+        self.cam = cam
+        self.aj.update(camara=str(cam.indice), camara_nombre="" if cam.generica else cam.nombre,
+                       camara_id=cam.huella)
+        self._guardar()
+        self.selector.pintar()
+        if self.running or self.problema:
+            self.reintentar()
+
+    def reintentar(self) -> None:
+        self.stop()
+        self.start()
+
+    # ---------- camera problems ----------
+    def _camara_fallo(self) -> None:
+        """The thread gave up (not opened, or read failed): camera off, subtitles settings stay."""
+        self.stop()
+        video = self.parar_sesion(False)
+        self._pintar_boton_camara(False)
+        self.status.set(f"{tr('r.done_title')}: {video[0]}" if video else tr("st.nopic"))
+        self._photo = None
+        self.video.configure(image=self._logo, text="", pady=self._px(12))
+        self.problema = "sin_imagen"
+
+    def _pintar_problema(self) -> None:
+        """The box over the picture; the teach window shows its own while it records."""
+        ver = self.problema
+        if ver and self.ventana is not None and self.ventana.quiere_camara:
+            ver = None
+        arriba = self.aj["pos"] == "arriba"
+        oscuro = ver == "igual" and self._oscuro  # leave the dark warning in sight
+        estado = (ver, arriba, oscuro, self.cam) if ver else None
+        if estado == self._caja_puesta:
+            return
+        nuevo = self._caja_puesta is None
+        self._caja_puesta = estado
+        if estado is None:
+            self.caja_camara.place_forget()
+            return
+        self.caja_camara.decir(ver)
+        # away from the subtitles
+        y = (0.78 if oscuro else 0.93) if arriba else (0.20 if oscuro else 0.05)
+        self.caja_camara.place(in_=self.video, relx=0.5, rely=y, relwidth=0.94, anchor="s" if arriba else "n")
+        self.caja_camara.lift()
+        if nuevo:
+            self.caja_camara.boton.focus_set()
 
     # ---------- "too slow" warning ----------
     def _build_aviso_lento(self) -> None:
@@ -654,12 +747,12 @@ class App:
         self.sesion.iniciar(time.perf_counter())  # solo por orden del usuario
         self.btn_rec.configure(text=tr("r.stop"))
 
-    def parar_sesion(self, avisar: bool = True) -> None:
+    def parar_sesion(self, avisar: bool = True) -> tuple | None:
         res = self.sesion.detener()
         if hasattr(self, "btn_rec"):
             self.btn_rec.configure(text=tr("r.start"))
         if res is None or not avisar:
-            return
+            return res
         texto = tr("r.done_text", mp4=res[0], srt=res[1])
         if self.sesion.error:
             texto += "\n\n" + tr("r.error", e=self.sesion.error)
@@ -802,8 +895,12 @@ class App:
     def flags(self) -> tuple[bool, bool, bool]:
         return self.show_hands, self.show_face, self.show_pose
 
-    def push(self, item: dict[str, Any]) -> None:
+    def push(self, item: dict[str, Any], sesion_id: int | None = None) -> None:
         """Pone el último dato en la cola descartando el anterior (llamado desde el hilo)."""
+        if sesion_id is not None:
+            if sesion_id != self.sesion_id:
+                return  # an abandoned thread
+            item["sesion_id"] = sesion_id
         try:
             self.q.get_nowait()
         except queue.Empty:
@@ -820,23 +917,38 @@ class App:
 
     def start(self) -> None:
         self.sync_flags()
-        self.worker = Worker(self, int(self.cam_var.get()), QUALITY[self.aj["calidad"]],
-                             refine=self.hide_face)
+        self.sesion_id += 1
+        self.problema = None
+        self.listar_camaras()  # the index of a camera changes when others come and go
+        self.selector.pintar()
+        if self.cam is None:
+            self.problema = "ninguna"
+            return
+        n = self.cam.indice
+        self.worker = Worker(self, n, QUALITY[self.aj["calidad"]], refine=self.hide_face,
+                             sesion_id=self.sesion_id, anterior=self._hilos.get(n))
+        self._hilos[n] = self.worker
+        self._ultimo_cuadro = time.perf_counter()
+        self._oscuro = False
         self.worker.start()
         self._pintar_boton_camara(True)
         self.status.set(tr("st.opening"))
 
-    def stop(self) -> None:
+    def stop(self, espera: float = 0.2) -> None:
+        """Short wait only: a read() that never returns is left behind (daemon thread)."""
+        self.sesion_id += 1
         if self.worker:
             self.worker.stop_event.set()
-            self.worker.join(timeout=3)
+            self.worker.join(timeout=espera)
             self.worker = None
+        self._ultimo_cuadro = self.problema = None
         self._aviso_lento(False)
-        while not self.q.empty():
-            try:
-                self.q.get_nowait()
-            except queue.Empty:
-                break
+        for cola in (self.q, self.cuadros):
+            while not cola.empty():
+                try:
+                    cola.get_nowait()
+                except queue.Empty:
+                    break
 
     def reset_ui(self) -> None:
         self.subs_apagar()
@@ -867,11 +979,9 @@ class App:
             item = self.q.get_nowait()
         except queue.Empty:
             item = None
-        if item and self.running:
+        if item and self.running and item.get("sesion_id", self.sesion_id) == self.sesion_id:
             if "error" in item:
-                self.stop()
-                self.reset_ui()
-                messagebox.showerror(tr("e.cam_title"), tr("e.cam", n=item["error"]))
+                self._camara_fallo()
             elif "modelo_error" in item:
                 self.subs_apagar()
                 messagebox.showerror(tr("e.model_load_title"), tr("e.model_load", e=item["modelo_error"]))
@@ -880,11 +990,15 @@ class App:
                 self.reset_ui()
                 messagebox.showerror(tr("e.mask_title"), tr("e.mask", e=item["mask_error"]))
             else:
+                if self._ultimo_cuadro is not None:
+                    self._ultimo_cuadro = time.perf_counter()
+                self._oscuro = bool(item.get("oscuro"))
+                self.problema = "igual" if item.get("igual") else None
                 if self.ventana is not None and self.ventana.quiere_camara:
                     self.ventana.mostrar(item["frame"])
                 else:
                     self.show_frame(item["frame"])
-                self._aviso_lento(bool(item.get("lento")) and not self.ensenando)
+                self._aviso_lento(bool(item.get("lento")) and not self.ensenando and not self.problema)
                 sub = item.get("sub")
                 extra = ""
                 if self.sesion.activa:
@@ -896,6 +1010,13 @@ class App:
                                            cara=tr("yes" if item["face"] else "no"),
                                            pose=tr("yes" if item["pose"] else "no"),
                                            rostro=self._mask_txt(item["mask"])))
+        # no frame for a while: read() or the opening is stuck. Frames that come late still count.
+        if (self.running and self._ultimo_cuadro is not None and self.problema != "sin_imagen"
+                and time.perf_counter() - self._ultimo_cuadro > SIN_IMAGEN_S):
+            self.problema = "sin_imagen"
+            self.status.set(tr("st.nopic"))
+            self._aviso_lento(False)
+        self._pintar_problema()
         self.root.after(15, self.poll)
 
     def show_frame(self, frame: np.ndarray) -> None:
@@ -924,7 +1045,7 @@ class App:
 
     def on_close(self) -> None:
         self.cerrar_ensenar()
-        self.stop()
+        self.stop(espera=3)
         self.parar_sesion(False)   # cierra y guarda el video/.srt sin preguntar
         self._fin_prueba(False)
         self.obs.limpiar()
