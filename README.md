@@ -54,7 +54,7 @@ Please note:
 
 For most people. No Python needed. You need 64-bit Windows 10 (1903 or newer) or Windows 11, and a webcam. It has only been tested on Windows 11.
 
-1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.0/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.1/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Open it. No administrator password is needed.
 3. Start **SeeMyWords** from the Start menu. The sign model is already inside.
 
@@ -120,11 +120,13 @@ uv run --no-project --managed-python --python 3.11 tools\construir.py
 3. Press **Live subtitles**.
 4. Sign one word. Pause, or lower your hands. Then sign the next one.
 
+**Quality:** use **Normal**. **High** is slower and may miss signs.
+
 ## Teach your own sign
 
 1. Type the word.
-2. Sign it 5 times.
-3. It works right away on your computer.
+2. Press **Record** once. Make the sign, then lower your hands. The next takes start by themselves, 5 in total. Press **Pause** or the space bar to stop.
+3. Press **Finish**. It works right away on your computer.
 
 It is **not perfect**. We simulated it with PopSign clips and words the model had never seen. With 5 words taught and 5 examples each, it found the word in 81 % of tries (588). With 20 words, 64 % (2,265). It took other signs by mistake in about 1 to 2 % of the tries. Nobody has tested it live yet.
 

@@ -41,6 +41,7 @@ MODELOS = {
     "pose_landmark_heavy.tflite": "59e42d71bcd44cbdbabc419f0ff76686595fd265419566bd4009ef703ea8e1fe",
 }
 PRUEBAS = ["app.py --selftest", "tools/prueba_mascara.py", "tools/prueba_porcentaje.py", "tools/prueba_luz.py",
+           "tools/prueba_lento.py",
            "tools/prueba_fase5.py", "tools/prueba_ensenar.py", "tools/prueba_modelo.py", "tools/prueba_personal.py"]
 # Not here: tools that need datasets, training packages or files that are not in the repository.
 

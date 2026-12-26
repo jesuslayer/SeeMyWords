@@ -41,9 +41,14 @@ CARPETA_CAPA: Path | None = None    # None = datos.MIS_SENAS (the user folder, s
 CARPETA_TOMAS: Path | None = None   # None = <signs folder>/tomas
 
 N_TOMAS, MIN_TOMAS = 5, 3
-CUENTA_S = 3.0        # visual 3-2-1
+CUENTA_S = 3.0        # visual 3-2-1 before a take the user starts
+CUENTA_AUTO_S = 1.0   # countdown before a take that starts by itself
+BAJAR_S = 0.5         # hands down or out of view this long before the next take
+ESPERA_MAX_S = 6.0    # hands never came down: wait for the Record button
 MAX_S = 5.0           # longest take
-REPOSO_S = 0.6        # hands gone or below the hips this long -> stop
+REPOSO_S = 0.35       # wrist seen below the hips this long -> stop
+SIN_MANO_S = 0.6      # hand not detected this long -> stop (longer: detection flickers for a few frames)
+# Do not shorten: real takes had pauses of about 1 s BEFORE the movement, a shorter value would cut the sign.
 QUIETA_S = 1.2        # hands still this long (after moving) -> stop
 MIN_MANO = 5          # frames with a raised hand before auto-stop may happen
 MIN_MOVIDOS = 5       # moving frames before "still" may stop the take
@@ -90,7 +95,9 @@ class Toma:
         self._medidor = segmentador.Segmentador()
         self._t0 = 0.0
         self._vista_mano: float | None = None
-        self._reposo_desde: float | None = None
+        self._reposo_desde: float | None = None   # not raised (below the hips or not detected)
+        self._abajo_desde: float | None = None    # seen below the hips
+        self._cuenta_s = CUENTA_S
         self._quieta_desde: float | None = None
         self._arriba = 0
         self._movidos = 0
@@ -99,11 +106,11 @@ class Toma:
     def ocupada(self) -> bool:
         return self.estado in ("cuenta", "grabando")
 
-    def iniciar(self, t: float) -> bool:
+    def iniciar(self, t: float, cuenta: float = CUENTA_S) -> bool:
         if self.ocupada:
             return False
         self.cancelar()
-        self.estado, self._t0, self.cuenta = "cuenta", t, int(CUENTA_S)
+        self.estado, self._t0, self.cuenta, self._cuenta_s = "cuenta", t, math.ceil(cuenta), cuenta
         return True
 
     def actualizar(self, frame: np.ndarray | None, t: float) -> str:
@@ -120,7 +127,7 @@ class Toma:
                 self._vista_mano = t
             self.sin_manos = not hay and t - self._vista_mano >= AVISO_SIN_MANOS_S
         if self.estado == "cuenta":
-            quedan = CUENTA_S - (t - self._t0)
+            quedan = self._cuenta_s - (t - self._t0)
             if quedan > 0:
                 self.cuenta = max(1, math.ceil(quedan))
                 return self.estado
@@ -131,8 +138,10 @@ class Toma:
             self._movidos += movida and arriba
             empezo = self._arriba >= MIN_MANO
             self._reposo_desde = None if arriba else (self._reposo_desde or t)
+            self._abajo_desde = (self._abajo_desde or t) if hay and not arriba else None
             self._quieta_desde = (self._quieta_desde or t) if arriba and not movida else None
-            if empezo and self._reposo_desde is not None and t - self._reposo_desde >= REPOSO_S:
+            if empezo and ((self._abajo_desde is not None and t - self._abajo_desde >= REPOSO_S)
+                           or (self._reposo_desde is not None and t - self._reposo_desde >= SIN_MANO_S)):
                 return self.detener(t)
             if (empezo and self._movidos >= MIN_MOVIDOS and self._quieta_desde is not None
                     and t - self._quieta_desde >= QUIETA_S):
@@ -278,6 +287,7 @@ class Ventana(tk.Toplevel):
         self.title(f"SeeMyWords - {tr('e2.title')}")
         self.configure(bg=tema.BG)
         self.VISTA = (tema.px(self, 400), tema.px(self, 300))
+        self._vista_max = self.VISTA
         alto = min(tema.px(self, 760), self.winfo_screenheight() - 90)
         ancho = min(tema.px(self, 860), self.winfo_screenwidth() - 60)
         self.geometry(f"{ancho}x{alto}+40+10")
@@ -290,6 +300,10 @@ class Ventana(tk.Toplevel):
         self.pendiente: tuple[np.ndarray, list[float]] | None = None
         self.sid: Any = None
         self.pagina = ""
+        # recording page: "" the user starts each take; then by itself: "espera" (hands down), "toma",
+        # "pausa", "completo" (all takes done)
+        self.fase = ""
+        self.repitiendo = False
         self.encendio_camara = False
         self._foto: tk.PhotoImage | None = None
         self._ultimo_cuadro = 0.0
@@ -348,9 +362,8 @@ class Ventana(tk.Toplevel):
 
     def _limpiar(self, pagina: str) -> ttk.Frame:
         self.pagina = pagina
-        for nombre in ("repeticion",):
-            if nombre in self._tareas:
-                self.after_cancel(self._tareas.pop(nombre))
+        self.fase = ""
+        self._parar_repeticion()
         for w in self.cuerpo.winfo_children():
             w.destroy()
         self._envueltos.clear()
@@ -402,6 +415,8 @@ class Ventana(tk.Toplevel):
             self.pulsar_grabar()
 
     def _intro(self, e: tk.Event) -> None:
+        if isinstance(e.widget, ttk.Button) and self.bind_class("TButton", "<Return>"):
+            return  # the app already presses buttons with Enter: twice would undo it
         if isinstance(e.widget, (ttk.Button, tk.Checkbutton, tk.Radiobutton)):
             e.widget.invoke()
 
@@ -495,11 +510,25 @@ class Ventana(tk.Toplevel):
     def pagina_grabar(self, aviso: str = "") -> None:
         self.toma.cancelar()
         self.pendiente = None
+        self.repitiendo = False
         c = self._limpiar("grabar")
+        if len(self.tomas) >= N_TOMAS:
+            self.fase = "completo"
         self.texto(c, tr("e2.sign_it", w=self.palabra, n=N_TOMAS), "ETit.TLabel")
-        self.texto(c, self._puntos(), "EPuntos.TLabel", pady=0)
-        self.lbl_estado = self.texto(c, tr("e2.ready"), "EEstado.TLabel", pady=2)
-        self.lbl_aviso = self.texto(c, aviso, "EAviso.TLabel", pady=2)
+        self.lbl_puntos = self.texto(c, "", "EPuntos.TLabel", pady=0)
+        self.lbl_estado = self.texto(c, "", "EEstado.TLabel", pady=2)
+        self.lbl_aviso = self.texto(c, "", "EAviso.TLabel", pady=2)
+        # buttons above the picture: always in sight, also in a short window
+        f = self.fila(c)
+        self.btn_grabar = ttk.Button(f, command=self.pulsar_grabar)
+        self.btn_repetir = ttk.Button(f, text=tr("e2.repeat"), command=self.repetir, style="E.TButton")
+        self.btn_terminar = ttk.Button(f, text=tr("e2.finish"), command=self._pulsar_terminar)
+        self.btn_atras = ttk.Button(f, text=tr("e2.back"), command=self.pagina_palabra, style="E.TButton")
+        self._botones: tuple = ()
+        # smaller picture in a short window
+        alto = self.winfo_height() if self.winfo_height() > 1 else self._px(760)
+        alto = max(min(alto - self._px(290), self._vista_max[1]), self._px(150))
+        self.VISTA = (alto * 4 // 3, alto)
         marco = tk.Frame(c, width=self.VISTA[0] + 12, height=self.VISTA[1] + 12, bg=tema.PANEL)
         marco.pack(anchor="w", pady=4)
         marco.pack_propagate(False)
@@ -507,13 +536,12 @@ class Ventana(tk.Toplevel):
         self.video = tk.Label(marco, text=tr("e2.camera_wait"), bg=tema.STAGE, fg=tema.SOFT,
                               font=tema.fuente(12), wraplength=self.VISTA[0] - 40)
         self.video.pack(fill="both", expand=True, padx=6, pady=6)
-        f = self.fila(c)
-        self.btn_grabar = self.boton(f, tr("e2.record"), self.pulsar_grabar, "ERec.TButton")
-        if len(self.tomas) >= MIN_TOMAS:
-            self.boton(f, tr("e2.finish"), self.terminar, "EGo.TButton")
-        self.boton(f, tr("e2.back"), self.pagina_palabra)
+        self.lienzo_rep = tk.Canvas(marco, width=self.VISTA[0], height=self.VISTA[1], bg=tema.STAGE,
+                                    highlightthickness=0)
         self.texto(c, tr("e2.record_help"), "ESub.TLabel")
-        self.btn_grabar.focus_set()
+        self._mensaje = aviso
+        self._pintar()
+        (self.btn_terminar if self.fase == "completo" else self.btn_grabar).focus_set()
         if not self.host.running:
             self.encendio_camara = True
             self.host.start()
@@ -523,53 +551,204 @@ class Ventana(tk.Toplevel):
         return " ".join("●" if i < n else "○" for i in range(N_TOMAS)) + "   " + tr("e2.count", a=n, b=N_TOMAS)
 
     def pulsar_grabar(self, t: float | None = None) -> None:
-        if self.pagina != "grabar":
+        """The main button (and the space bar): Record / Stop, or Pause / Continue between takes."""
+        if self.pagina != "grabar" or self.fase == "completo":
             return
         t = time.perf_counter() if t is None else t
-        if self.toma.ocupada:
+        if self.fase in ("espera", "toma"):
+            self.pausar()
+        elif self.fase == "pausa":
+            self._esperar(t)
+        elif self.toma.ocupada:
             self.toma.detener(t)
-            self._tras_toma()
-            return
-        if not self.host.running:
-            self.encendio_camara = True
-            self.host.start()
-        self.toma.iniciar(t)
+            self._tras_toma(t)
+        else:
+            if not self.host.running:
+                self.encendio_camara = True
+                self.host.start()
+            self.btn_grabar.focus_set()
+            self._empezar(t, CUENTA_S)
+
+    def _empezar(self, t: float, cuenta: float) -> None:
+        self.toma.iniciar(t, cuenta)
         self._ultimo_cuadro = t
-        self.lbl_aviso.configure(text="")
-        self.btn_grabar.configure(text=tr("e2.stop"))
+        self._mensaje = ""
+        self._pintar()
+
+    def pausar(self) -> None:
+        """A take in progress is thrown away; the ones already saved stay."""
+        self.toma.cancelar()
+        self.fase = "pausa"
+        self._pintar()
+
+    def repetir(self, t: float | None = None) -> None:
+        """Removes only the last take and records it again."""
+        if self.pagina != "grabar" or not self.tomas or self.repitiendo or self.toma.estado == "grabando":
+            return
+        self.tomas.pop()
+        self.repitiendo = True
+        self.toma.cancelar()
+        self.btn_grabar.configure(text=tr("e2.pause"))
+        self._esperar(time.perf_counter() if t is None else t)
         self.btn_grabar.focus_set()
-        self._pintar_estado()
+
+    def _esperar(self, t: float) -> None:
+        """Between takes: the next one starts when the hands have come down."""
+        self.fase = "espera"
+        self._mensaje = ""
+        self._medidor = segmentador.Segmentador()
+        self._espera_desde = t
+        self._abajo_desde: float | None = None
+        self._mirado: float | None = None
+        self._pintar()
+
+    def _mirar_manos(self, arr: np.ndarray | None, t: float) -> None:
+        if arr is not None:
+            hay, sobre = self._medidor._medir(arr)[:2]
+            hueco = self._mirado is not None and t - self._mirado > BAJAR_S  # no picture: does not count
+            self._mirado = t
+            if hay and sobre:
+                self._abajo_desde = None
+            elif self._abajo_desde is None or hueco:
+                self._abajo_desde = t
+            elif t - self._abajo_desde >= BAJAR_S:
+                self.fase = "toma"
+                self._empezar(t, CUENTA_AUTO_S)
+                return
+        if t - self._espera_desde > ESPERA_MAX_S:
+            self._a_mano(tr("e2.hands_up"))
+
+    def _a_mano(self, mensaje: str) -> None:
+        """Stops going by itself and waits for the Record button."""
+        self.toma.cancelar()
+        self.fase = ""
+        self._mensaje = mensaje
+        self._pintar()
 
     def alimentar(self, arr: np.ndarray | None, t: float) -> None:
         """One frame of landmarks from the camera (or None: only time passed)."""
-        if self.pagina != "grabar" or not self.toma.ocupada:
+        if self.pagina != "grabar":
+            return
+        if not self.host.running and (self.toma.ocupada or self.fase in ("espera", "pausa")):
+            self._a_mano(tr("e2.camera_off"))  # the camera was stopped: nothing keeps recording
+            return
+        if self.fase == "espera":
+            self._mirar_manos(arr, t)
+            return
+        if not self.toma.ocupada:
             return
         if arr is not None:
             self._ultimo_cuadro = t
         self.toma.actualizar(arr, t)
         if self.toma.ocupada and arr is None and t - self._ultimo_cuadro > 8:  # no camera
             self.toma.estado, self.toma.motivo = "fallo", "sin_camara"
-        self._tras_toma()
+        self._tras_toma(t)
 
-    def _pintar_estado(self) -> None:
-        if self.toma.estado == "cuenta":
-            self.lbl_estado.configure(text=tr("e2.get_ready", n=self.toma.cuenta))
-        elif self.toma.estado == "grabando":
-            self.lbl_estado.configure(text="● " + tr("e2.recording"))
-        self.marco_video.configure(bg=tema.RECORDING if self.toma.estado == "grabando" else tema.PANEL)
-
-    def _tras_toma(self) -> None:
+    def _tras_toma(self, t: float) -> None:
         if self.toma.estado == "hecha":
-            self.pendiente = (self.toma.seq, self.toma.tiempos)
+            toma = (self.toma.seq, self.toma.tiempos)
             self.toma.cancelar()
-            self.pagina_revisar()
-        elif self.toma.estado == "fallo":
-            self.pagina_grabar("⚠ " + tr(f"e2.fail.{self.toma.motivo}"))
+            if self._diferente(toma[0]):  # an odd take stops here: the user decides
+                self.pendiente = toma
+                self.pagina_revisar()
+            else:
+                self._conservar(toma, t)
+        elif self.toma.estado == "fallo":  # a bad take never goes on by itself
+            self._a_mano("⚠ " + tr(f"e2.fail.{self.toma.motivo}"))
         elif self.toma.estado == "lista":  # stopped during the countdown
-            self.pagina_grabar()
+            self._a_mano("")
         else:
-            self._pintar_estado()
-            self.lbl_aviso.configure(text="⚠ " + tr("e2.fail.sin_manos") if self.toma.sin_manos else "")
+            self._pintar()
+
+    def _conservar(self, toma: tuple[np.ndarray, list[float]], t: float) -> None:
+        """Keeps a good take (in memory only) and gets ready for the next one."""
+        self.tomas.append(toma)
+        self.repitiendo = False
+        if len(self.tomas) < N_TOMAS:
+            self._esperar(t)
+            return
+        self.fase = "completo"
+        self._completo_desde = time.perf_counter()
+        self._pintar()
+        self.btn_terminar.focus_set()
+
+    def _pulsar_terminar(self) -> None:
+        # a space bar meant for Pause, pressed just as the last take ended, must not save
+        if self.fase != "completo" or time.perf_counter() - getattr(self, "_completo_desde", 0.0) > 0.8:
+            self.terminar()
+
+    def _pintar(self) -> None:
+        """Texts, buttons and picture of the recording page for the current state."""
+        if self.pagina != "grabar":
+            return
+        fase, estado, n = self.fase, self.toma.estado, len(self.tomas)
+        guardada = tr("e2.redo") if self.repitiendo else tr("e2.saved", a=n, b=N_TOMAS)
+        aviso = self._mensaje
+        if estado == "cuenta":
+            titulo = tr("e2.get_ready", n=self.toma.cuenta)
+            aviso = guardada if fase == "toma" else ""
+        elif estado == "grabando":
+            titulo, aviso = "● " + tr("e2.recording"), ""
+        elif fase == "espera":
+            titulo, aviso = guardada, tr("e2.lower")
+        elif fase == "pausa":
+            titulo, aviso = tr("e2.paused"), guardada
+        elif fase == "completo":
+            titulo, aviso = guardada, tr("e2.all_done")
+        else:
+            titulo = tr("e2.ready")
+        if self.toma.ocupada and self.toma.sin_manos:
+            aviso = "⚠ " + tr("e2.fail.sin_manos")
+        self.lbl_puntos.configure(text=self._puntos())
+        self.lbl_estado.configure(text=titulo)
+        self.lbl_aviso.configure(text=aviso)
+        self.marco_video.configure(bg=tema.RECORDING if estado == "grabando" else tema.PANEL)
+
+        if fase in ("espera", "toma"):
+            principal = (tr("e2.pause"), "EGo.TButton")
+        elif fase == "pausa":
+            principal = (tr("e2.continue"), "EGo.TButton")
+        else:
+            principal = (tr("e2.stop") if self.toma.ocupada else tr("e2.record"), "ERec.TButton")
+        self.btn_grabar.configure(text=principal[0], style=principal[1])
+        self.btn_repetir.configure(state="disabled" if self.repitiendo or estado == "grabando" else "normal")
+        self.btn_terminar.configure(style="EGo.TButton" if fase in ("", "completo") else "E.TButton")
+        botones = tuple(b for b, ver in ((self.btn_grabar, fase != "completo"),
+                                         (self.btn_repetir, bool(fase)),
+                                         (self.btn_terminar, n >= MIN_TOMAS),
+                                         (self.btn_atras, True)) if ver)
+        if botones != self._botones:
+            self._botones = botones
+            for b in (self.btn_grabar, self.btn_repetir, self.btn_terminar, self.btn_atras):
+                b.pack_forget()
+            for b in botones:
+                b.pack(side="left", padx=(0, self._px(6)), pady=2)
+
+        # between takes the picture shows the last one again; the camera comes back to record
+        repasar = bool(n) and not self.repitiendo and (fase in ("espera", "pausa", "completo")
+                                                       or (fase == "toma" and estado == "cuenta"))
+        if repasar and "repeticion" not in self._tareas:
+            self.video.pack_forget()
+            self.lienzo_rep.pack(padx=6, pady=6)
+            self._repetir_toma(self.lienzo_rep, *self.tomas[-1], tr("e2.replay"))
+        elif not repasar and self.lienzo_rep.winfo_manager():
+            self._parar_repeticion()
+            self.lienzo_rep.pack_forget()
+            self.video.pack(fill="both", expand=True, padx=6, pady=6)
+
+    def _repetir_toma(self, lienzo: tk.Canvas, seq: np.ndarray, tiempos: list[float], rotulo: str = "",
+                      i: int = 0) -> None:
+        w, h = self.VISTA
+        dibujar_esqueleto(lienzo, seq[i], w, h)
+        if rotulo:
+            lienzo.create_text(10, 8, text=rotulo, anchor="nw", fill=tema.SOFT, font=tema.fuente(11))
+        paso = (tiempos[i + 1] - tiempos[i]) if i + 1 < len(seq) else 0.7  # short pause at the end
+        self._tareas["repeticion"] = self.after(max(int(paso * 1000), 20), self._repetir_toma, lienzo, seq,
+                                                tiempos, rotulo, (i + 1) % len(seq))
+
+    def _parar_repeticion(self) -> None:
+        if "repeticion" in self._tareas:
+            self.after_cancel(self._tareas.pop("repeticion"))
 
     def mostrar(self, frame: np.ndarray) -> None:
         """Mirrored camera preview (already masked by the app if the user hides the face)."""
@@ -591,29 +770,34 @@ class Ventana(tk.Toplevel):
             self.video.configure(image="", text=tr("e2.camera_off"))
         self._tareas["tic"] = self.after(30, self._tic)
 
-    # ---------- step 2b: review ----------
+    # ---------- step 2b: review (only for a take that looks different) ----------
     def pagina_revisar(self) -> None:
         seq, tiempos = self.pendiente
         c = self._limpiar("revisar")
         self.texto(c, tr("e2.review"), "ETit.TLabel")
         self.texto(c, self._puntos(), "EPuntos.TLabel")
-        self.texto(c, tr("e2.review_help"), "ESub.TLabel")
-        if self._diferente(seq):
-            self.texto(c, "⚠ " + tr("e2.different"), "EAviso.TLabel")
-        w, h = self.VISTA
-        lienzo = tk.Canvas(c, width=w, height=h, bg=tema.STAGE, highlightthickness=0)
-        lienzo.pack(anchor="w", pady=8)
-        self.repeticion = lienzo
+        self.texto(c, "⚠ " + tr("e2.different"), "EAviso.TLabel")
         f = self.fila(c)
         keep = self.boton(f, "✓ " + tr("e2.keep"), self.guardar_toma, "EGo.TButton")
         self.boton(f, "↻ " + tr("e2.again"), self.pagina_grabar)
         keep.focus_set()
+        w, h = self.VISTA
+        lienzo = tk.Canvas(c, width=w, height=h, bg=tema.STAGE, highlightthickness=0)
+        lienzo.pack(anchor="w", pady=8)
+        self.repeticion = lienzo
+        self.texto(c, tr("e2.review_help"), "ESub.TLabel")
+        self._repetir_toma(lienzo, seq, tiempos)
 
-        def cuadro(i: int = 0) -> None:
-            dibujar_esqueleto(lienzo, seq[i], w, h)
-            paso = (tiempos[i + 1] - tiempos[i]) if i + 1 < len(seq) else 0.7  # short pause at the end
-            self._tareas["repeticion"] = self.after(max(int(paso * 1000), 20), cuadro, (i + 1) % len(seq))
-        cuadro()
+    def guardar_toma(self, t: float | None = None) -> None:
+        if self.pendiente is None:
+            return
+        self.tomas.append(self.pendiente)
+        self.pendiente = None
+        if len(self.tomas) >= N_TOMAS:
+            self.terminar()
+        else:
+            self.pagina_grabar()
+            self._esperar(time.perf_counter() if t is None else t)
 
     def _diferente(self, seq: np.ndarray) -> bool:
         if self.capa is None or not self.tomas:
@@ -624,20 +808,11 @@ class Ventana(tk.Toplevel):
             print("consistencia:", exc)
             return False
 
-    def guardar_toma(self) -> None:
-        if self.pendiente is None:
-            return
-        self.tomas.append(self.pendiente)
-        self.pendiente = None
-        if len(self.tomas) >= N_TOMAS:
-            self.terminar()
-        else:
-            self.pagina_grabar()
-
     # ---------- step 3: done ----------
     def terminar(self) -> None:
         if len(self.tomas) < MIN_TOMAS:
             return
+        self.toma.cancelar()
         self._soltar_camara()
         c = self._limpiar("guardando")
         self.texto(c, tr("e2.saving"), "ETit.TLabel")

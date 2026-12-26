@@ -43,6 +43,7 @@ import exportar
 import i18n
 import landmarks
 import lengua
+import lento
 import luz
 import privacidad
 import prueba_usuario
@@ -161,6 +162,7 @@ class Worker(threading.Thread):
                 return
             fps = capture.FPSCounter()
             aviso_luz = luz.AvisoLuz()
+            aviso_lento = lento.AvisoLento()
             cubrir = None  # se crea aquí (hilo propio): el contexto OpenGL es del hilo
             vivo: Vivo | None = None  # subtítulos en vivo (también en este hilo)
             with capture.create_holistic(self.complexity, refine_face=self.refine) as holistic:
@@ -189,10 +191,13 @@ class Worker(threading.Thread):
                     if vivo is not None:
                         vivo.recargar_personal(self.app.version_capa)  # after teaching or deleting
                     ensenando = self.app.ensenando  # while teaching: no subtitles, keep the landmarks
-                    self.app.push(process_and_draw(holistic, frame, self.app.flags(), fps.tick(),
-                                                   cubrir if ocultar else None, None,
-                                                   None if ensenando else vivo, self.app.ajustes_subs(),
-                                                   {**self.app.opciones(), "oscuro": oscuro}))
+                    item = process_and_draw(holistic, frame, self.app.flags(), fps.tick(),
+                                            cubrir if ocultar else None, None,
+                                            None if ensenando else vivo, self.app.ajustes_subs(),
+                                            {**self.app.opciones(), "oscuro": oscuro})
+                    # a flag only: the window shows it, it never goes into the picture or the files
+                    item["lento"] = aviso_lento.actualizar(item["fps"], time.perf_counter(), oscuro)
+                    self.app.push(item)
         finally:
             cap.release()
 
@@ -402,7 +407,8 @@ class App:
         cam.pack(fill="x")
         cam.bind("<<ComboboxSelected>>", lambda _e: (self._set("camara", self.cam_var.get()), self.restart()))
         self._texto(caja, "quality", "Head.Card.TLabel")
-        self._combo(caja, "calidad", tuple(QUALITY), "quality", self.restart).pack(fill="x")
+        self.combo_calidad = self._combo(caja, "calidad", tuple(QUALITY), "quality", self.restart)
+        self.combo_calidad.pack(fill="x")
 
         caja = self._tarjeta(side, "show")
         self.vars = {n: tk.BooleanVar(value=self.aj[n]) for n in ("hands", "face", "pose")}
@@ -451,6 +457,50 @@ class App:
         self.video.bind("<Configure>", lambda e: self.video.configure(
             wraplength=max(min(e.width - px(40), px(440)), 100)))
         self.video.bind("<Button-1>", lambda _e: self.video.focus_set())
+        self._build_aviso_lento()
+
+    # ---------- "too slow" warning ----------
+    def _build_aviso_lento(self) -> None:
+        """Floats over the picture, where the dark warning goes, so nothing else moves."""
+        px = self._px
+        caja = self.aviso_lento = tk.Frame(self.root, bg=tema.CARD, padx=px(8), pady=px(3),
+                                           highlightthickness=2, highlightbackground=tema.FOCUS)
+        texto = self.lbl_lento = tk.Label(caja, bg=tema.CARD, fg=tema.FOCUS, font=tema.fuente(11, True))
+        texto.pack(fill="x")
+        caja.bind("<Configure>", lambda e: texto.configure(wraplength=max(e.width - px(32), 100)))
+        self.btn_calidad = ttk.Button(caja, style="Card.TButton", command=self.bajar_calidad)
+        self._estado_lento: tuple | None = None  # None = hidden
+
+    def _aviso_lento(self, ver: bool) -> None:
+        if not ver:
+            if self._estado_lento is not None:
+                self._estado_lento = None
+                self.aviso_lento.place_forget()
+            return
+        menor = lento.siguiente(self.aj["calidad"])
+        arriba, pregunta = self.aj["pos"] == "arriba", self.prueba is not None
+        if (menor, arriba, pregunta) == self._estado_lento:
+            return  # unchanged: do not touch it, no flicker
+        self._estado_lento = (menor, arriba, pregunta)
+        self.lbl_lento.configure(text=tr("w.slow" if menor else "w.slow_fast"))
+        if menor:
+            self.btn_calidad.configure(text=tr("w.slow_btn", c=tr(f"quality.{menor}")))
+            self.btn_calidad.pack()
+        else:
+            self.btn_calidad.pack_forget()
+        # away from the subtitles (and from the test-mode question)
+        y = (0.74 if pregunta else 0.92) if arriba else (0.20 if pregunta else 0.07)
+        self.aviso_lento.place(in_=self.video, relx=0.5, rely=y, relwidth=0.92, anchor="s" if arriba else "n")
+
+    def bajar_calidad(self) -> None:
+        menor = lento.siguiente(self.aj["calidad"])
+        if menor is None:
+            return
+        self._set("calidad", menor)
+        self.combo_calidad.set(tr(f"quality.{menor}"))
+        self._aviso_lento(False)
+        self.video.focus_set()
+        self.restart()
 
     def _pintar_boton_camara(self, encendida: bool) -> None:
         """Quiet "Camera only" when off, a red stop button while the camera is on."""
@@ -781,6 +831,7 @@ class App:
             self.worker.stop_event.set()
             self.worker.join(timeout=3)
             self.worker = None
+        self._aviso_lento(False)
         while not self.q.empty():
             try:
                 self.q.get_nowait()
@@ -833,6 +884,7 @@ class App:
                     self.ventana.mostrar(item["frame"])
                 else:
                     self.show_frame(item["frame"])
+                self._aviso_lento(bool(item.get("lento")) and not self.ensenando)
                 sub = item.get("sub")
                 extra = ""
                 if self.sesion.activa:

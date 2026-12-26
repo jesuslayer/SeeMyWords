@@ -187,14 +187,49 @@ class Anfitrion:
         self.log.append("closed")
 
 
+class Reloj:
+    """Fake clock for the window: nothing depends on how fast this PC is."""
+
+    def __init__(self) -> None:
+        self.t = 1000.0
+
+    def perf_counter(self) -> float:
+        return self.t
+
+
+RELOJ = Reloj()
+
+
+def pasar(v: ensenar.Ventana, cuadros: list, hasta=None) -> bool:
+    """Feeds frames at FPS; stops when `hasta()` is true."""
+    for f in cuadros:
+        if hasta and hasta():
+            return True
+        RELOJ.t += 1 / FPS
+        v.alimentar(f, RELOJ.t)
+    return bool(hasta and hasta())
+
+
+def abajo(seg: float) -> list:
+    return [cuadro(None)] * int(seg * FPS)
+
+
+def empezar_sola(v: ensenar.Ventana) -> None:
+    """Hands down until the next take starts recording by itself."""
+    assert pasar(v, abajo(3), lambda: v.toma.estado == "grabando"), (v.fase, v.toma.estado)
+
+
 def una_toma(v: ensenar.Ventana, desfase: float = 0.0) -> None:
-    t = time.perf_counter()
-    v.pulsar_grabar(t)
-    for i, f in enumerate([cuadro(None)] * int(3.2 * FPS) + sena(1.5, desfase) + [cuadro(None)] * 30):
-        if v.pagina != "grabar":
-            break
-        v.alimentar(f, t + i / FPS)
-    assert v.pagina == "revisar", (v.pagina, v.toma.estado, v.toma.motivo)
+    """One good take. Presses Record only if the window is not going on by itself."""
+    n, fase = len(v.tomas), v.fase
+    if fase:
+        empezar_sola(v)
+    else:
+        v.pulsar_grabar()
+        assert v.toma.cuenta == 3
+        assert pasar(v, abajo(4), lambda: v.toma.estado == "grabando")
+    assert pasar(v, sena(1.5, desfase) + abajo(2), lambda: len(v.tomas) > n or v.pagina != "grabar"), (
+        v.pagina, v.fase, v.toma.estado, v.toma.motivo)
 
 
 def textos(w: tk.Misc) -> str:
@@ -214,6 +249,7 @@ def prueba_ventana(root: tk.Tk, tmp: Path) -> None:
     exportar.abrir_carpeta = abiertas.append
     i18n.set_idioma("en")
     host = Anfitrion()
+    ensenar.time = RELOJ
     v = ensenar.Ventana(host, root)
     root.update()
     for vacio in ("", "   ", "_", "\x00\x07"):
@@ -241,19 +277,28 @@ def prueba_ventana(root: tk.Tk, tmp: Path) -> None:
     for i in range(5):
         CapaFalsa.raro = i == 1
         una_toma(v, i / 7)
-        assert ("looks different" in textos(v.cuerpo)) == (i == 1)
-        if i == 2:
+        if i == 1:                             # odd take: stops and asks
+            assert v.pagina == "revisar" and "looks different" in textos(v.cuerpo)
             v.pagina_grabar()                  # "Again": the take is dropped
-            assert len(v.tomas) == 2
-            una_toma(v)
-        v.guardar_toma()
+            assert len(v.tomas) == 1 and not v.fase
+            una_toma(v, i / 7)
+            assert v.pagina == "revisar"
+            v.guardar_toma(RELOJ.t)            # "Keep": goes on by itself
         root.update()
-        assert ("Finish" in textos(v.cuerpo)) == (i in (2, 3)), i
+        assert v.pagina == "grabar" and len(v.tomas) == i + 1
+        assert v.fase == ("completo" if i == 4 else "espera")
+        assert bool(v.btn_terminar.winfo_manager()) == (i >= 2), i
+    assert not CapaFalsa.senas and not (tmp / "tomas").exists(), "saved before Finish"
+    v._pulsar_terminar()                       # a key pressed just as the last take ended: ignored
+    assert v.pagina == "grabar"
+    pasar(v, abajo(10))
+    assert v.fase == "completo" and not v.toma.ocupada
+    v._pulsar_terminar()
     assert v.pagina == "listo" and not host.running and "reload" in host.log
     assert CapaFalsa.senas[0]["meta"] == {"variante": "with one hand", "formato": 1}
     guardados = list((tmp / "tomas").iterdir())
     assert len(guardados) == 1 and guardados[0].parent == tmp / "tomas", guardados
-    print("  window flow OK (odd words, suggestions, 5 takes, Again, 'looks different', Finish from 3)")
+    print("  window flow OK (odd words, suggestions, 5 takes, 'looks different', Again, Keep, Finish from 3)")
 
     # sharing: off until everything is answered
     v.pagina_compartir(v.palabra, v.variante, v.tomas)
@@ -294,7 +339,6 @@ def prueba_ventana(root: tk.Tk, tmp: Path) -> None:
     v.seguir_palabra()
     for _ in range(3):
         una_toma(v)
-        v.guardar_toma()
     CapaFalsa.fallar = True
     v.terminar()
     assert v.pagina == "error" and len(v.tomas) == 3
@@ -304,6 +348,171 @@ def prueba_ventana(root: tk.Tk, tmp: Path) -> None:
     v.probar()
     assert host.log[-2:] == ["closed", "try"] and not v.winfo_exists()
     print("  My signs, save error and 'Try it now' OK")
+
+
+# ---------------------------------------------------------------- recording by itself
+def prueba_parpadeo() -> None:
+    """Hand detection that fails for a moment must not cut the sign; a rest must end it."""
+    s_ = sena(1.0)
+    for hueco in ([cuadro(None)] * 9, [cuadro(0.34, 1.05)] * 5):    # 0.45 s lost, 0.25 s below the hips
+        toma, _, _ = grabar(s_ + hueco + s_ + [cuadro(None)] * 40)
+        assert toma.estado == "hecha" and len(toma.seq) >= 2 * len(s_), (toma.estado, len(toma.seq))
+    for reposo, limite in ((cuadro(0.34, 1.05), ensenar.REPOSO_S), (cuadro(None), ensenar.SIN_MANO_S)):
+        toma, dur, _ = grabar(sena(1.5) + [reposo] * 60)
+        assert toma.estado == "hecha" and abs(dur - 1.5 - limite) <= 2 / FPS + 1e-6, (dur, limite)
+    assert ensenar.REPOSO_S == 0.35 and ensenar.QUIETA_S == 1.2 and ensenar.MAX_S == 5.0
+    print("  flicker mid-sign keeps the take; ends 0.35 s after hands are low, 0.6 s after they vanish")
+
+
+def prueba_sola(root: tk.Tk, tmp: Path) -> None:
+    CapaFalsa.senas.clear()
+    CapaFalsa.raro = False
+    ensenar.CARPETA_TOMAS = tmp / "sola"
+    i18n.set_idioma("en")
+    host = Anfitrion()
+    ensenar.time = RELOJ
+
+    def nueva() -> ensenar.Ventana:
+        v = ensenar.Ventana(host, root)
+        v.var_palabra.set("water")
+        v.seguir_palabra()
+        root.update()
+        return v
+
+    def tecla(w: tk.Misc, t: str) -> None:
+        w.focus_force()
+        root.update()
+        w.event_generate(t)
+        root.update()
+
+    # five takes with one click
+    v = nueva()
+    pulsaciones = [v.btn_grabar.invoke()]
+    assert v.toma.cuenta == 3
+    pasar(v, abajo(4), lambda: v.toma.estado == "grabando")
+    pasar(v, sena() + abajo(2), lambda: len(v.tomas) == 1)
+    assert v.fase == "espera" and "Take 1 of 5 done" in textos(v.cuerpo) and "Lower your hands" in textos(v.cuerpo)
+    assert v.lienzo_rep.winfo_manager() and "repeticion" in v._tareas and v.btn_repetir.winfo_manager()
+    assert "Pause" in v.btn_grabar.cget("text")
+    pasar(v, [cuadro(None)] * int(0.4 * FPS))
+    assert v.fase == "espera"                                    # not yet 0.5 s
+    pasar(v, abajo(1), lambda: v.toma.estado == "cuenta")
+    assert v.toma.cuenta == 1 and v.lienzo_rep.winfo_manager() and "Take 1 of 5 done" in textos(v.cuerpo)
+    pasar(v, abajo(2), lambda: v.toma.estado == "grabando")
+    assert not v.lienzo_rep.winfo_manager() and "repeticion" not in v._tareas  # the camera is back
+    pasar(v, sena() + abajo(2), lambda: len(v.tomas) == 2)
+    for i in range(3):
+        una_toma(v, i / 7)
+    assert v.fase == "completo" and len(v.tomas) == 5 and len(pulsaciones) == 1 and not v.toma.ocupada
+    v.pagina_palabra()                                            # Back, then Next: nothing is lost
+    v.seguir_palabra()
+    assert v.fase == "completo" and len(v.tomas) == 5
+    v.cerrar()
+
+    # pause, with the space bar and the button; a take in progress is dropped
+    v = nueva()
+    una_toma(v)
+    tecla(v.btn_grabar, "<space>")
+    assert v.fase == "pausa" and "Paused" in textos(v.cuerpo) and "Continue" in v.btn_grabar.cget("text")
+    pasar(v, abajo(12))
+    assert v.fase == "pausa" and not v.toma.ocupada and len(v.tomas) == 1
+    tecla(v.video, "<space>")                                     # space anywhere else: same button
+    assert v.fase == "espera"
+    empezar_sola(v)
+    pasar(v, sena(0.5))
+    v.btn_grabar.invoke()
+    assert v.fase == "pausa" and not v.toma.ocupada and len(v.tomas) == 1
+    v.btn_grabar.invoke()
+    una_toma(v)
+    assert len(v.tomas) == 2
+
+    # repeat the last one: only the last take goes, only once
+    primera = v.tomas[0]
+    v.btn_repetir.invoke()
+    v.repetir()
+    assert len(v.tomas) == 1 and v.tomas[0] is primera and v.fase == "espera"
+    assert str(v.btn_repetir["state"]) == "disabled" and not v.lienzo_rep.winfo_manager()
+    una_toma(v)
+    assert len(v.tomas) == 2 and str(v.btn_repetir["state"]) == "normal"
+    empezar_sola(v)
+    v.repetir()                                                   # not while recording
+    assert len(v.tomas) == 2 and str(v.btn_repetir["state"]) == "disabled"
+    v.cerrar()
+
+    # a bad take stops and waits
+    for malo, motivo in ((abajo(7), "e2.fail.sin_manos"), ([cuadro()] * 6 + abajo(2), "e2.fail.corta")):
+        v = nueva()
+        una_toma(v)
+        empezar_sola(v)
+        pasar(v, malo, lambda: not v.fase)
+        assert not v.fase and not v.toma.ocupada and len(v.tomas) == 1
+        assert i18n.tr(motivo) in textos(v.cuerpo), (motivo, v.toma.motivo)
+        assert "Record" in v.btn_grabar.cget("text")
+        pasar(v, abajo(5))
+        assert not v.toma.ocupada
+        una_toma(v)                                               # Record again, then it goes on
+        assert v.fase == "espera" and len(v.tomas) == 2
+        v.cerrar()
+
+    # hands never come down
+    v = nueva()
+    una_toma(v)
+    pasar(v, [cuadro()] * int(5.9 * FPS))
+    assert v.fase == "espera"
+    pasar(v, [cuadro()] * int(0.3 * FPS))
+    assert not v.fase and i18n.tr("e2.hands_up") in textos(v.cuerpo)
+    pasar(v, abajo(5))
+    assert not v.toma.ocupada and len(v.tomas) == 1
+    v.cerrar()
+
+    # the camera stops: waiting, paused and in the middle of a take
+    for estado in ("espera", "cuenta", "grabando", "pausa"):
+        v = nueva()
+        una_toma(v)
+        if estado == "cuenta":
+            pasar(v, abajo(2), lambda: v.toma.estado == "cuenta")
+        elif estado == "grabando":
+            empezar_sola(v)
+        elif estado == "pausa":
+            v.pausar()
+        host.running = False
+        v.alimentar(None, RELOJ.t)
+        assert not v.fase and not v.toma.ocupada and len(v.tomas) == 1, estado
+        assert i18n.tr("e2.camera_off") in textos(v.cuerpo)
+        v.pulsar_grabar()
+        assert host.running and v.toma.cuenta == 3
+        v.cerrar()
+
+    # closing the window while it goes by itself: no timer is left behind
+    for estado in ("espera", "cuenta", "grabando", "completo"):
+        antes = set(root.tk.splitlist(root.tk.call("after", "info")))
+        v = nueva()
+        una_toma(v)
+        if estado == "cuenta":
+            pasar(v, abajo(2), lambda: v.toma.estado == "cuenta")
+        elif estado == "grabando":
+            empezar_sola(v)
+        elif estado == "completo":
+            for _ in range(4):
+                una_toma(v)
+        v.cerrar()
+        assert not host.running and not v._tareas and not v.toma.ocupada, estado
+        for _ in range(5):
+            root.update()
+            time.sleep(0.05)
+        assert not set(root.tk.splitlist(root.tk.call("after", "info"))) - antes, estado
+    assert not CapaFalsa.senas and not (tmp / "sola").exists()
+
+    # keyboard only: Enter presses the button once (the app also binds Enter on every button)
+    root.bind_class("TButton", "<Return>", lambda e: e.widget.invoke())
+    v = nueva()
+    tecla(v.btn_grabar, "<Return>")
+    assert v.toma.estado == "cuenta"
+    v.cerrar()
+    root.unbind_class("TButton", "<Return>")
+    ensenar.time = time
+    print("  by itself OK (5 takes from one click, pause, repeat last, bad take stops, hands up, camera off,"
+          " close, keyboard)")
 
 
 # ---------------------------------------------------------------- zip and validator
@@ -544,11 +753,14 @@ def main() -> int:
     capa_real = ensenar.nueva_capa
     try:
         prueba_toma()
+        prueba_parpadeo()
         root = tk.Tk()
         root.withdraw()
         fallos: list = []
         root.report_callback_exception = lambda *e: fallos.append(e[1])
         prueba_ventana(root, tmp)
+        prueba_sola(root, tmp)
+        ensenar.time = time
         root.destroy()
         assert not fallos, fallos
         prueba_zip(tmp)

@@ -55,7 +55,7 @@ Ten en cuenta:
 
 Para la mayoría de la gente. No necesitas Python. Necesitas Windows 10 de 64 bits (1903 o más nuevo) o Windows 11, y una cámara web. Solo se ha probado en Windows 11.
 
-1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.0/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.1/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Ábrelo. No pide contraseña de administrador.
 3. Abre **SeeMyWords** desde el menú Inicio. El modelo de señas ya viene dentro.
 
@@ -116,11 +116,13 @@ uv run --no-project --managed-python --python 3.11 tools\construir.py
 3. Pulsa **Subtítulos en vivo**.
 4. Haz una seña, haz una pausa o baja las manos, y sigue con la próxima.
 
+**Calidad:** usa **Normal**. **Alta** es más lenta y puede perder señas.
+
 ## Enseñar tu propia seña
 
 1. Escribe la palabra.
-2. Séñala 5 veces.
-3. Funciona al momento en tu computadora.
+2. Pulsa **Grabar** una vez. Haz la seña y baja las manos. Las siguientes tomas empiezan solas, 5 en total. Para detenerte, pulsa **Pausa** o la barra espaciadora.
+3. Pulsa **Terminar**. Funciona al momento en tu computadora.
 
 **No es perfecto.** Lo simulamos con clips de PopSign y palabras que el modelo nunca había visto. Con 5 palabras enseñadas y 5 ejemplos de cada una, encontró la palabra en el 81 % de los intentos (588). Con 20 palabras, el 64 % (2265). Tomó otras señas por error entre el 1 y el 2 % de las veces. Nadie lo ha probado en vivo todavía.
 
