@@ -23,6 +23,7 @@ This project is early. **Deaf signers have not tested it yet.** The maintainer i
 - Can hide your face with a simple mask or pixels.
 - Can save a video and a subtitle file (.srt). Only when you press record.
 - Can write the subtitle to a text file, for OBS.
+- Has three looks: Ocean, Pink paper and Dark (control "Style" in the side panel).
 
 ## What it does NOT do
 
@@ -54,7 +55,7 @@ Please note:
 
 For most people. No Python needed. You need 64-bit Windows 10 (1903 or newer) or Windows 11, and a webcam. It has only been tested on Windows 11.
 
-1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.2/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.0/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Open it. No administrator password is needed.
 3. Start **SeeMyWords** from the Start menu. The sign model is already inside.
 

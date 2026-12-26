@@ -20,6 +20,7 @@ OPCIONES = {
     "idioma_ui": ("es", "en"),
     "tam": ("pequeno", "mediano", "grande"),
     "pos": ("abajo", "arriba"),
+    "tema": ("oceano", "rosa", "oscuro"),
 }
 POR_DEFECTO: dict = {
     "camara": "0",          # index; 0.2.1 reads only this one
@@ -31,6 +32,7 @@ POR_DEFECTO: dict = {
     "obs": False, "sub_en_video": True,
     "vocab": "asl",        # carpeta de config/ del vocabulario elegido
     "formar_frases": True, "donar_sin_cara": True,
+    "tema": "oceano",      # look of the app (older versions ignore it)
     "cand": True,          # show each recognised word with its percentage
     "umbral_modelo": {},   # {vocabulary: model version the saved threshold belongs to}
 }

@@ -1,2 +1,2 @@
 """The one place for the version number (app footer, .exe details, installer)."""
-VERSION = "0.2.2"
+VERSION = "0.3.0"

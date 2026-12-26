@@ -24,6 +24,7 @@ El proyecto está empezando. **Todavía no lo han probado personas Sordas que se
 - Puede tapar tu cara con una máscara simple o con píxeles.
 - Puede guardar un video y un archivo de subtítulos (.srt), solo si pulsas grabar.
 - Puede escribir el subtítulo en un archivo de texto para OBS.
+- Tiene tres estilos: Océano, Rosa papel y Oscuro (control «Estilo» en el panel lateral).
 
 ## Qué NO hace
 
@@ -55,7 +56,7 @@ Ten en cuenta:
 
 Para la mayoría de la gente. No necesitas Python. Necesitas Windows 10 de 64 bits (1903 o más nuevo) o Windows 11, y una cámara web. Solo se ha probado en Windows 11.
 
-1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.2/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.0/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Ábrelo. No pide contraseña de administrador.
 3. Abre **SeeMyWords** desde el menú Inicio. El modelo de señas ya viene dentro.
 

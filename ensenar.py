@@ -272,7 +272,7 @@ def dibujar_esqueleto(lienzo: tk.Canvas, f: np.ndarray, w: int, h: int) -> None:
     for i in donar.features.CARA:
         p = xy(i)
         if p:
-            lienzo.create_oval(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3, fill=tema.TEXT, outline="")
+            lienzo.create_oval(p[0] - 3, p[1] - 3, p[0] + 3, p[1] + 3, fill=tema.STAGE_TEXT, outline="")
 
 
 # ====================================================================== window
@@ -286,7 +286,9 @@ class Ventana(tk.Toplevel):
         super().__init__(master)
         self.host = host
         self.title(f"SeeMyWords - {tr('e2.title')}")
+        tema.aplicar(self)
         self.configure(bg=tema.BG)
+        tema.barra_titulo(self)
         self.VISTA = (tema.px(self, 400), tema.px(self, 300))
         self._vista_max = self.VISTA
         alto = min(tema.px(self, 760), self.winfo_screenheight() - 90)
@@ -330,9 +332,9 @@ class Ventana(tk.Toplevel):
         st.configure("E.TFrame", background=tema.BG)
         for nombre, tam, color, fuerte in (("E.TLabel", 13, tema.TEXT, False), ("ETit.TLabel", 22, tema.TEXT, True),
                                            ("ESub.TLabel", 11, tema.SOFT, False),
-                                           ("EAviso.TLabel", 13, tema.FOCUS, True),
+                                           ("EAviso.TLabel", 13, tema.WARN, True),
                                            ("EEstado.TLabel", 28, tema.TEXT, True),
-                                           ("EPuntos.TLabel", 20, tema.CORAL, False)):
+                                           ("EPuntos.TLabel", 20, tema.ACCENT_TEXT, False)):
             st.configure(nombre, background=tema.BG, foreground=color, font=tema.fuente(tam, fuerte))
 
     def _marco(self) -> None:
@@ -383,11 +385,12 @@ class Ventana(tk.Toplevel):
         return b
 
     def marca(self, padre: tk.Misc, t: str, var: tk.Variable, orden, valor: str | None = None,
-              fondo: str = tema.BG) -> tk.Widget:
+              fondo: str | None = None) -> tk.Widget:
         """Checkbox, or radio button if `valor` is given. Classic Tk: empty really looks empty."""
         vacia, puesta = tema.aplicar(self).marcas[valor is not None]
+        fondo = fondo or tema.BG
         opciones = dict(text=t, variable=var, command=orden, font=tema.fuente(12), bg=fondo, fg=tema.TEXT,
-                        activebackground=fondo, activeforeground=tema.CORAL_HOVER, selectcolor=fondo,
+                        activebackground=fondo, activeforeground=tema.HOVER_TEXT, selectcolor=fondo,
                         image=vacia, selectimage=puesta, tristateimage=vacia, compound="left",
                         indicatoron=False, bd=0, relief="flat", offrelief="flat", overrelief="flat",
                         highlightthickness=2, highlightbackground=fondo, highlightcolor=tema.FOCUS,
@@ -450,7 +453,7 @@ class Ventana(tk.Toplevel):
         caja = tema.tarjeta(c, estilo="E.Tarjeta.TFrame")
         caja.pack(anchor="w", pady=(0, 10))
         self.lista = tk.Listbox(caja, height=6, width=34, font=tema.fuente(13), bg=tema.CARD, fg=tema.TEXT,
-                                selectbackground=tema.CORAL, selectforeground=tema.INK, relief="flat", bd=0,
+                                selectbackground=tema.SEL, selectforeground=tema.SEL_INK, relief="flat", bd=0,
                                 highlightthickness=2, highlightbackground=tema.CARD, highlightcolor=tema.FOCUS,
                                 exportselection=False, activestyle="underline")
         self.lista.pack()
@@ -536,7 +539,7 @@ class Ventana(tk.Toplevel):
         marco.pack(anchor="w", pady=4)
         marco.pack_propagate(False)
         self.marco_video = marco
-        self.video = tk.Label(marco, text=tr("e2.camera_wait"), bg=tema.STAGE, fg=tema.SOFT,
+        self.video = tk.Label(marco, text=tr("e2.camera_wait"), bg=tema.STAGE, fg=tema.STAGE_SOFT,
                               font=tema.fuente(12), wraplength=self.VISTA[0] - 40)
         self.video.pack(fill="both", expand=True, padx=6, pady=6)
         self.lienzo_rep = tk.Canvas(marco, width=self.VISTA[0], height=self.VISTA[1], bg=tema.STAGE,
@@ -746,7 +749,7 @@ class Ventana(tk.Toplevel):
         w, h = self.VISTA
         dibujar_esqueleto(lienzo, seq[i], w, h)
         if rotulo:
-            lienzo.create_text(10, 8, text=rotulo, anchor="nw", fill=tema.SOFT, font=tema.fuente(11))
+            lienzo.create_text(10, 8, text=rotulo, anchor="nw", fill=tema.STAGE_SOFT, font=tema.fuente(11))
         paso = (tiempos[i + 1] - tiempos[i]) if i + 1 < len(seq) else 0.7  # short pause at the end
         self._tareas["repeticion"] = self.after(max(int(paso * 1000), 20), self._repetir_toma, lienzo, seq,
                                                 tiempos, rotulo, (i + 1) % len(seq))

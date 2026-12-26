@@ -13,31 +13,83 @@ from tkinter import ttk
 
 from PIL import Image, ImageDraw, ImageTk
 
-BG = "#10212b"          # window
-PANEL = "#17303b"
-CARD = "#1f3d4a"
-TEXT = "#f4f1ea"
-SOFT = "#b9c9ce"
-CORAL = "#ff8a65"       # main action
-CORAL_HOVER = "#ffa184"
-CORAL_DOWN = "#f4764f"
-INK = "#10212b"         # text on coral and on light fields
-SECOND = "#28505f"
-SECOND_HOVER = "#316073"
-SECOND_DOWN = "#224654"
-RED = "#c22f3d"         # record and stop, always with white text
-RED_HOVER = "#a92633"
-WHITE = "#ffffff"
-FOCUS = "#ffd54a"       # keyboard focus ring and warnings
-OFF = "#2a4550"         # disabled fill
-OFF_TEXT = "#a3b8bf"
-LINE = "#7ea3b0"        # borders of boxes and fields
-FIELD = "#f4f1ea"       # text boxes
-RECORDING = "#e5484d"   # frame around the preview while recording
-STAGE = "#0b171e"       # behind the skeleton replay
-BODY_LINE = "#9a9a9a"   # skeleton replay: body and both hands
+# One palette per look. The drawing code is the same for all; usar() puts one in the names below.
+_OCEANO = dict(
+    BG="#10212b",            # window
+    PANEL="#17303b",
+    CARD="#1f3d4a",
+    TEXT="#f4f1ea",
+    SOFT="#b9c9ce",
+    CORAL="#ff8a65",         # main action (pink in the paper look)
+    CORAL_HOVER="#ffa184",
+    CORAL_DOWN="#f4764f",
+    INK="#10212b",           # text on the main action
+    SECOND="#28505f",
+    SECOND_HOVER="#316073",
+    SECOND_DOWN="#224654",
+    RED="#c22f3d",           # record and stop, always with white text
+    RED_HOVER="#a92633",
+    WHITE="#ffffff",
+    FOCUS="#ffd54a",         # keyboard focus ring
+    WARN="#ffd54a",          # warning text
+    WARN_LINE="#ffd54a",     # border of warning boxes
+    OFF="#2a4550",           # disabled fill
+    OFF_CARD="#294753",      # disabled fill on a card
+    OFF_TEXT="#a3b8bf",
+    LINE="#7ea3b0",          # borders of boxes and fields
+    BOX="#10212b",           # inside of drop-down boxes and empty checkboxes
+    FIELD="#f4f1ea",         # text boxes
+    FIELD_INK="#10212b",
+    LIST="#1f3d4a",          # drop-down list
+    SEL="#ff8a65",           # chosen row of a list
+    SEL_INK="#10212b",
+    MARK="#ff8a65",          # checkboxes and slider knobs
+    MARK_HOVER="#ffa184",
+    TICK="#10212b",
+    ACCENT_TEXT="#ff8a65",   # the take counter
+    HOVER_TEXT="#ffa184",
+    THUMB="#316073",         # scrollbar
+    THUMB_HOVER="#7ea3b0",
+    RECORDING="#e5484d",     # frame around the preview while recording
+    STAGE="#0b171e",         # behind the skeleton replay: dark in every look
+    ESCENARIO="#10212b",     # around the live picture: dark in every look
+    BTN_LINE=None,           # edge of main and secondary buttons
+    BTN2_LINE=None,
+    CARD_LINE=None,          # edge of a card
+    CARD_LIP=None,           # darker strip under a card, like a sheet of paper
+    LOGO="#ff8a65",
+    LOGO_EYE="#f4f1ea",
+    LOGO_PUPIL="#10212b",
+    TITLE_DARK=False,        # Windows title bar
+)
+PALETAS = {
+    "oceano": _OCEANO,
+    "rosa": dict(
+        _OCEANO, BG="#f3e9da", PANEL="#f3e9da", CARD="#fdf8ee", TEXT="#43283a", SOFT="#70545f",
+        CORAL="#f5b8c8", CORAL_HOVER="#f9cad6", CORAL_DOWN="#eca0b5", INK="#43202f",
+        SECOND="#e6c9c6", SECOND_HOVER="#eed7d3", SECOND_DOWN="#d9b3b1", RED="#b3263a", RED_HOVER="#961f30",
+        FOCUS="#8c2f5e", WARN="#874700", WARN_LINE="#a96410", OFF="#ebe1d3", OFF_CARD="#efe6da",
+        OFF_TEXT="#86707c", LINE="#94707a", BOX="#fffcf5", FIELD="#fffcf5", FIELD_INK="#43283a",
+        LIST="#fffcf5", SEL="#f5b8c8", SEL_INK="#43202f", MARK="#a8446b", MARK_HOVER="#8c3356", TICK="#ffffff",
+        ACCENT_TEXT="#a8446b", HOVER_TEXT="#8c3356", THUMB="#9c7982", THUMB_HOVER="#83606a",
+        RECORDING="#b3263a", STAGE="#271d22", ESCENARIO="#271d22", BTN_LINE="#d8899f", BTN2_LINE="#c9a09e",
+        CARD_LINE="#ddcab2", CARD_LIP="#d5bfa3", LOGO="#e27c98", LOGO_EYE="#fffaf2", LOGO_PUPIL="#43283a"),
+    "oscuro": dict(
+        _OCEANO, BG="#121212", PANEL="#171717", CARD="#222222", TEXT="#ebe7e2", SOFT="#b4afa9",
+        INK="#1f120d", SECOND="#343434", SECOND_HOVER="#424242", SECOND_DOWN="#2b2b2b", OFF="#2a2a2a",
+        OFF_CARD="#2c2c2c", OFF_TEXT="#8e8984", LINE="#817c77", BOX="#141414", FIELD="#141414",
+        FIELD_INK="#ebe7e2", LIST="#2a2a2a", SEL_INK="#1f120d", TICK="#1f120d", THUMB="#66625e",
+        THUMB_HOVER="#817c77", STAGE="#070707", ESCENARIO="#070707", CARD_LINE="#313131", LOGO_PUPIL="#171717",
+        TITLE_DARK=True),
+}
+globals().update(_OCEANO)
+
+# drawn on the dark stage, on the video: the same in every look
+STAGE_TEXT = "#f4f1ea"
+STAGE_SOFT = "#b9c9ce"
+BODY_LINE = "#9a9a9a"    # skeleton replay: body and both hands
 HAND_LEFT = "#5ec8ff"
-HAND_RIGHT = FOCUS
+HAND_RIGHT = "#ffd54a"
 
 FONT = "Segoe UI"
 STRONG = "Segoe UI Semibold"
@@ -95,11 +147,11 @@ def plano(im: Image.Image, fondo: str) -> Image.Image:
 
 @lru_cache(maxsize=None)
 def forma(w: int, h: int, r: float, fill: str | None, margen: float = 0, anillo: float = 0,
-          linea: str | None = None, grosor: float = 0) -> Image.Image:
-    """Rounded rectangle inset by `margen`; `anillo` > 0 draws the focus ring in that margin."""
+          linea: str | None = None, grosor: float = 0, halo: str | None = None) -> Image.Image:
+    """Rounded rectangle inset by `margen`; `anillo` > 0 draws the focus ring (`halo`) in that margin."""
     im, d = _lienzo(w, h)
     if anillo:
-        _caja(d, 0, 0, w, h, r + margen, linea=FOCUS, grosor=anillo)
+        _caja(d, 0, 0, w, h, r + margen, linea=halo, grosor=anillo)
     _caja(d, margen, margen, w - margen, h - margen, r, fill, linea, grosor)
     return _fin(im)
 
@@ -107,37 +159,38 @@ def forma(w: int, h: int, r: float, fill: str | None, margen: float = 0, anillo:
 def marca(lado: int, redonda: bool, puesta: bool, apagada: bool = False, anillo: bool = False,
           s: float = 1.0) -> Image.Image:
     """Checkbox (rounded square) or radio (circle), with room on the right before the text.
-    Empty is a dark hole with a light edge, so it really looks empty."""
+    Empty is a hole with a clear edge, so it really looks empty."""
     m = round(4 * s)
     total = lado + 2 * m
     im, d = _lienzo(total + round(5 * s), total)
     r = lado / 2 if redonda else 6 * s
     if anillo:
         _caja(d, 0, 0, total, total, r + m, linea=FOCUS, grosor=2.5 * s)
-    acento = OFF_TEXT if apagada else CORAL
+    acento = OFF_TEXT if apagada else MARK
     if puesta and not redonda:
         _caja(d, m, m, m + lado, m + lado, r, acento)
         pts = [((m + lado * x) * _AA, (m + lado * y) * _AA) for x, y in ((.22, .52), (.42, .72), (.79, .32))]
-        d.line(pts, fill=INK, width=round(2.8 * s * _AA), joint="curve")
+        d.line(pts, fill=TICK, width=round(2.8 * s * _AA), joint="curve")
     else:
         borde = acento if puesta else (OFF_TEXT if apagada else LINE)
-        _caja(d, m, m, m + lado, m + lado, r, BG, borde, 2 * s)
+        _caja(d, m, m, m + lado, m + lado, r, BOX, borde, 2 * s)
         if puesta:
             q = lado * .27
             _caja(d, m + q, m + q, m + lado - q, m + lado - q, lado, acento)
     return _fin(im)
 
 
-def logo(lado: int) -> Image.Image:
-    """Speech bubble with an open eye inside."""
+def logo(lado: int, paleta: dict | None = None) -> Image.Image:
+    """Speech bubble with an open eye inside, in the colours of the current look (or `paleta`)."""
+    c = paleta or globals()
     im, d = _lienzo(lado, lado)
     u = lado * _AA / 100
 
     def p(x: float, y: float) -> tuple[float, float]:
         return x * u, y * u
 
-    d.rounded_rectangle([*p(4, 8), *p(96, 78)], radius=30 * u, fill=CORAL)
-    d.polygon([p(22, 68), p(20, 96), p(50, 76)], fill=CORAL)
+    d.rounded_rectangle([*p(4, 8), *p(96, 78)], radius=30 * u, fill=c["LOGO"])
+    d.polygon([p(22, 68), p(20, 96), p(50, 76)], fill=c["LOGO"])
     # almond: two circle arcs that meet at the corners of the eye
     cx, cy, a, b = 50.0, 43.0, 32.0, 19.0
     radio = (a * a + b * b) / (2 * b)
@@ -148,37 +201,66 @@ def logo(lado: int) -> Image.Image:
             x = x if signo < 0 else -x
             y = (radio * radio - x * x) ** .5 - (radio - b)
             puntos.append(p(cx + x, cy + signo * y))
-    d.polygon(puntos, fill=TEXT)
-    d.ellipse([*p(cx - 13, cy - 13), *p(cx + 13, cy + 13)], fill=INK)
-    d.ellipse([*p(cx + 1, cy - 9), *p(cx + 9, cy - 1)], fill=FOCUS)
+    d.polygon(puntos, fill=c["LOGO_EYE"])
+    d.ellipse([*p(cx - 13, cy - 13), *p(cx + 13, cy + 13)], fill=c["LOGO_PUPIL"])
+    d.ellipse([*p(cx + 1, cy - 9), *p(cx + 9, cy - 1)], fill=HAND_RIGHT)
     return _fin(im)
 
 
 # ------------------------------------------------------------------ ttk elements
-# style name -> (fill, hover, pressed, text, surface, font, height, outline)
-_BOTONES = {
-    "TButton": (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT, PANEL, fuente(10, True), 40, None),
-    "Principal.TButton": (CORAL, CORAL_HOVER, CORAL_DOWN, INK, PANEL, fuente(14, True), 52, None),
-    "Grande.TButton": (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT, PANEL, fuente(12, True), 44, None),
-    "Callado.TButton": (PANEL, SECOND, SECOND_DOWN, TEXT, PANEL, fuente(10), 40, LINE),
-    "Rojo.TButton": (RED, RED_HOVER, RED_HOVER, WHITE, PANEL, fuente(11, True), 40, None),
-    "Card.TButton": (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT, CARD, fuente(9, True), 40, None),
-    "Card.Rojo.TButton": (RED, RED_HOVER, RED_HOVER, WHITE, CARD, fuente(11, True), 40, None),
-    "E.TButton": (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT, BG, fuente(13, True), 44, None),
-    "EGo.TButton": (CORAL, CORAL_HOVER, CORAL_DOWN, INK, BG, fuente(13, True), 44, None),
-    "ERec.TButton": (RED, RED_HOVER, RED_HOVER, WHITE, BG, fuente(13, True), 44, None),
-    "Card.E.TButton": (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT, CARD, fuente(12, True), 42, None),
-    "Card.ERec.TButton": (RED, RED_HOVER, RED_HOVER, WHITE, CARD, fuente(12, True), 42, None),
-}
+def _botones() -> dict:
+    """style name -> (fill, hover, pressed, text, surface, font, height, outline), in the current look."""
+    main = (CORAL, CORAL_HOVER, CORAL_DOWN, INK)
+    second = (SECOND, SECOND_HOVER, SECOND_DOWN, TEXT)
+    red = (RED, RED_HOVER, RED_HOVER, WHITE)
+    return {
+        "TButton": (*second, PANEL, fuente(10, True), 40, BTN2_LINE),
+        "Principal.TButton": (*main, PANEL, fuente(14, True), 52, BTN_LINE),
+        "Grande.TButton": (*second, PANEL, fuente(12, True), 44, BTN2_LINE),
+        "Callado.TButton": (PANEL, SECOND, SECOND_DOWN, TEXT, PANEL, fuente(10), 40, LINE),
+        "Rojo.TButton": (*red, PANEL, fuente(11, True), 40, None),
+        "Card.TButton": (*second, CARD, fuente(9, True), 40, BTN2_LINE),
+        "Card.Rojo.TButton": (*red, CARD, fuente(11, True), 40, None),
+        "E.TButton": (*second, BG, fuente(13, True), 44, BTN2_LINE),
+        "EGo.TButton": (*main, BG, fuente(13, True), 44, BTN_LINE),
+        "ERec.TButton": (*red, BG, fuente(13, True), 44, None),
+        "Card.E.TButton": (*second, CARD, fuente(12, True), 42, BTN2_LINE),
+        "Card.ERec.TButton": (*red, CARD, fuente(12, True), 42, None),
+    }
+
+
+# clam settings that a child theme does not inherit
+_DE_CLAM = (".", "TButton", "TCheckbutton", "TRadiobutton", "TEntry", "TCombobox")
 
 
 class _Tema:
-    def __init__(self, root: tk.Misc) -> None:
+    """One ttk theme per look, drawn the first time it is used and kept, so switching is instant."""
+
+    def __init__(self, root: tk.Misc, nombre: str) -> None:
         self.root = root
         self.s = escala(root)
         self.st = ttk.Style(root)
         self.fotos: list = []          # Tk forgets images that nothing references
         self.st.theme_use("clam")
+        self._clam = [(orden, estilo, root.tk.splitlist(root.tk.call("ttk::style", orden, estilo)))
+                      for estilo in _DE_CLAM for orden in ("configure", "map")]
+        self._vistos: dict[str, tuple[set, dict]] = {}
+        self.activar(nombre)
+
+    def activar(self, nombre: str) -> None:
+        globals().update(PALETAS[nombre])
+        self.nombre = nombre
+        self._lista_combo()
+        tema_ttk = f"smw_{nombre}"
+        if nombre in self._vistos:
+            self.st.theme_use(tema_ttk)
+            self._hechos, self.marcas = self._vistos[nombre]
+            return
+        self.st.theme_create(tema_ttk, parent="clam")
+        self.st.theme_use(tema_ttk)
+        for orden, estilo, valores in self._clam:
+            if valores:
+                self.root.tk.call("ttk::style", orden, estilo, *valores)
         self._base()
         self._hechos: set[str] = set()
         self.botones()
@@ -186,6 +268,14 @@ class _Tema:
         self._campos()
         self._barras()
         self._tarjetas()
+        self._vistos[nombre] = (self._hechos, self.marcas)
+
+    def _lista_combo(self) -> None:
+        """The list of a drop-down box is a classic widget: it reads these when it is created."""
+        for clave, valor in (("background", LIST), ("foreground", TEXT), ("selectBackground", SEL),
+                             ("selectForeground", SEL_INK), ("font", fuente(11)), ("borderWidth", 0),
+                             ("highlightThickness", 0), ("relief", "flat")):
+            self.root.option_add(f"*TCombobox*Listbox.{clave}", valor)
 
     def n(self, v: float) -> int:
         return round(v * self.s)
@@ -211,7 +301,7 @@ class _Tema:
                 ("TLabel", PANEL, TEXT, fuente(10)), ("Sub.TLabel", PANEL, SOFT, fuente(9)),
                 ("Titulo.TLabel", PANEL, TEXT, fuente(16, True)), ("Estado.TLabel", BG, SOFT, fuente(9)),
                 ("Card.TLabel", CARD, TEXT, fuente(10)), ("Head.Card.TLabel", CARD, TEXT, fuente(11, True)),
-                ("Sub.Card.TLabel", CARD, SOFT, fuente(9)), ("Aviso.Card.TLabel", CARD, FOCUS, fuente(12, True)),
+                ("Sub.Card.TLabel", CARD, SOFT, fuente(9)), ("Aviso.Card.TLabel", CARD, WARN, fuente(12, True)),
                 ("Palabra.Card.TLabel", CARD, TEXT, fuente(17, True))):
             st.configure(nombre, background=fondo, foreground=color, font=letra)
 
@@ -219,7 +309,7 @@ class _Tema:
         """Button styles. Those of the teach window are only drawn when it opens (faster start)."""
         st = self.st
         margen = self.n(4)
-        for nombre, (fill, encima, abajo, color, superficie, letra, alto, borde) in _BOTONES.items():
+        for nombre, (fill, encima, abajo, color, superficie, letra, alto, borde) in _botones().items():
             if nombre in self._hechos or (".E" in f".{nombre}") != ensenar:
                 continue
             self._hechos.add(nombre)
@@ -228,9 +318,10 @@ class _Tema:
             linea = {"linea": borde, "grosor": 1.5 * self.s} if borde else {}
 
             def img(relleno: str, foco: bool = False) -> Image.Image:
-                return plano(forma(w, h, r, relleno, margen, 2.5 * self.s if foco else 0, **linea), superficie)
+                return plano(forma(w, h, r, relleno, margen, 2.5 * self.s if foco else 0, halo=FOCUS, **linea),
+                             superficie)
 
-            apagado = OFF if superficie != CARD else "#294753"
+            apagado = OFF if superficie != CARD else OFF_CARD
             el = f"Smw.{nombre}.borde"
             self.elemento(el, img(fill),
                           (("disabled", "focus", img(apagado, True)), ("disabled", img(apagado)),
@@ -275,12 +366,14 @@ class _Tema:
         h = alto + 2 * margen
         w, r = h + self.n(24), self.n(12)
         borde = (self.n(16), h // 2 - 1)
-        for nombre, fill, superficie in (("Smw.TCombobox.field", BG, PANEL), ("Smw.Card.TCombobox.field", BG, CARD),
+        for nombre, fill, superficie in (("Smw.TCombobox.field", BOX, PANEL), ("Smw.Card.TCombobox.field", BOX, CARD),
                                          ("Smw.entrada", FIELD, BG)):
-            def img(foco: bool = False) -> Image.Image:
-                return plano(forma(w, h, r, fill, margen, 2.5 * self.s if foco else 0, LINE, 1.5 * self.s),
-                             superficie)
-            self.elemento(nombre, img(), (("focus", img(True)),), border=borde, padding=margen, sticky="nsew")
+            def img(foco: bool = False, relleno: str = fill, raya: str = LINE) -> Image.Image:
+                return plano(forma(w, h, r, relleno, margen, 2.5 * self.s if foco else 0, raya, 1.5 * self.s,
+                                   FOCUS), superficie)
+            apagada = () if nombre == "Smw.entrada" else (("disabled", img(relleno=OFF, raya=OFF_TEXT)),)
+            self.elemento(nombre, img(), (*apagada, ("focus", img(True))), border=borde, padding=margen,
+                          sticky="nsew")
         flecha, d = _lienzo(self.n(26), self.n(20))
         d.line([(self.n(x) * _AA, self.n(y) * _AA) for x, y in ((7, 8), (12, 13), (17, 8))], fill=TEXT,
                width=round(2 * self.s * _AA), joint="curve")
@@ -290,21 +383,20 @@ class _Tema:
                 ("Smw.downarrow", {"side": "right", "sticky": ""}),
                 ("Combobox.padding", {"sticky": "nsew", "children": [
                     ("Combobox.textarea", {"sticky": "nsew"})]})]})])
-            st.configure(nombre, background=superficie, foreground=TEXT, fieldbackground=BG,
-                         padding=(self.n(9), 0, 0, 0), selectbackground=BG, selectforeground=TEXT)
-            st.map(nombre, background=[], foreground=[("readonly", TEXT)], fieldbackground=[("readonly", BG)],
-                   selectbackground=[("readonly", BG)], selectforeground=[("readonly", TEXT)])
+            st.configure(nombre, background=superficie, foreground=TEXT, fieldbackground=BOX,
+                         padding=(self.n(9), 0, 0, 0), selectbackground=BOX, selectforeground=TEXT)
+            st.map(nombre, background=[], foreground=[("disabled", OFF_TEXT), ("readonly", TEXT)],
+                   fieldbackground=[("disabled", OFF), ("readonly", BOX)],
+                   selectbackground=[("disabled", OFF), ("readonly", BOX)],
+                   selectforeground=[("disabled", OFF_TEXT), ("readonly", TEXT)])
         st.configure("ComboboxPopdownFrame", background=LINE, borderwidth=1, relief="solid",
                      bordercolor=LINE, lightcolor=LINE, darkcolor=LINE)
-        for clave, valor in (("background", CARD), ("foreground", TEXT), ("selectBackground", CORAL),
-                             ("selectForeground", INK), ("font", fuente(11)), ("borderWidth", 0),
-                             ("highlightThickness", 0), ("relief", "flat")):
-            self.root.option_add(f"*TCombobox*Listbox.{clave}", valor)
         st.layout("Campo.TEntry", [("Smw.entrada", {"sticky": "nsew", "children": [
             ("Entry.padding", {"sticky": "nsew", "children": [("Entry.textarea", {"sticky": "nsew"})]})]})])
-        st.configure("Campo.TEntry", background=BG, foreground=INK, fieldbackground=FIELD, insertcolor=INK,
-                     padding=(self.n(10), self.n(2)), selectbackground=SECOND, selectforeground=TEXT)
-        st.map("Campo.TEntry", background=[], foreground=[("readonly", INK)], fieldbackground=[])
+        st.configure("Campo.TEntry", background=BG, foreground=FIELD_INK, fieldbackground=FIELD,
+                     insertcolor=FIELD_INK, padding=(self.n(10), self.n(2)), selectbackground=SECOND,
+                     selectforeground=TEXT)
+        st.map("Campo.TEntry", background=[], foreground=[("readonly", FIELD_INK)], fieldbackground=[])
 
     def _barras(self) -> None:
         """Sliders and scrollbars."""
@@ -312,7 +404,7 @@ class _Tema:
         d_ = self.n(20)
         m = self.n(3)
         lado = d_ + 2 * m
-        pista = forma(lado * 2, lado, self.n(3), None)
+        pista = forma(lado * 2, lado, self.n(3), None).copy()  # not the cached one
         dib = ImageDraw.Draw(pista)
         dib.rounded_rectangle([0, lado // 2 - self.n(3), lado * 2 - 1, lado // 2 + self.n(3)],
                               radius=self.n(3), fill=LINE)
@@ -320,10 +412,10 @@ class _Tema:
             riel, bola = f"Smw.{nombre}.trough", f"Smw.{nombre}.slider"
 
             def punto(color: str, foco: bool = False) -> Image.Image:
-                return plano(forma(lado, lado, d_ / 2, color, m, 2.5 * self.s if foco else 0), superficie)
+                return plano(forma(lado, lado, d_ / 2, color, m, 2.5 * self.s if foco else 0, halo=FOCUS), superficie)
 
             self.elemento(riel, plano(pista, superficie), border=(self.n(5), 0), sticky="ew")
-            self.elemento(bola, punto(CORAL), (("focus", punto(CORAL, True)), ("active", punto(CORAL_HOVER))),
+            self.elemento(bola, punto(MARK), (("focus", punto(MARK, True)), ("active", punto(MARK_HOVER))),
                           sticky="")
             st.layout(nombre, [(riel, {"sticky": "ew", "children": [(bola, {"side": "left", "sticky": ""})]})])
             st.configure(nombre, background=superficie)
@@ -334,8 +426,8 @@ class _Tema:
             return plano(forma(w, h, (w - 2 * m) / 2, color, m), BG)
 
         self.elemento("Smw.Vertical.Scrollbar.trough", Image.new("RGB", (w, w), BG), border=1, sticky="ns")
-        self.elemento("Smw.Vertical.Scrollbar.thumb", pulgar(SECOND_HOVER),
-                      (("pressed", pulgar(CORAL)), ("active", pulgar(LINE))),
+        self.elemento("Smw.Vertical.Scrollbar.thumb", pulgar(THUMB),
+                      (("pressed", pulgar(MARK)), ("active", pulgar(THUMB_HOVER))),
                       border=(0, self.n(8)), sticky="ns")
         st.layout("Vertical.TScrollbar", [("Smw.Vertical.Scrollbar.trough", {"sticky": "ns", "children": [
             ("Smw.Vertical.Scrollbar.thumb", {"expand": "1", "sticky": "nsew"})]})])
@@ -347,20 +439,44 @@ class _Tema:
         lado = 2 * r + self.n(48)
         for nombre, superficie in (("Tarjeta.TFrame", PANEL), ("E.Tarjeta.TFrame", BG)):
             el = f"Smw.{nombre}.borde"
-            self.elemento(el, plano(forma(lado, lado, r, CARD), superficie), border=r, padding=0, sticky="nsew")
+            raya = (CARD_LINE, self.s if CARD_LINE else 0)
+            hoja = forma(lado, lado, r, CARD, 0, 0, *raya)
+            if CARD_LIP:  # the sheet sits a little above its darker lip
+                hoja = forma(lado, lado, r, CARD_LIP).copy()
+                hoja.alpha_composite(forma(lado, lado - self.n(2), r, CARD, 0, 0, *raya))
+            self.elemento(el, plano(hoja, superficie), border=r, padding=0, sticky="nsew")
             self.st.layout(nombre, [(el, {"sticky": "nsew"})])
             self.st.configure(nombre, background=superficie)
 
 
-def aplicar(win: tk.Misc) -> _Tema:
-    """Sets up the styles once per Tk interpreter (safe with several roots) and the window icon."""
+def aplicar(win: tk.Misc, nombre: str | None = None) -> _Tema:
+    """Sets up the styles once per Tk interpreter (safe with several roots) and the window icon.
+    `nombre` picks the look; without it the current one stays."""
     root = win._root()
     tema = getattr(root, "_tema_smw", None)
     if tema is None:
-        tema = root._tema_smw = _Tema(root)
-        tema.iconos = [ImageTk.PhotoImage(logo(n), master=root) for n in (16, 32, 48, 256)]
+        tema = root._tema_smw = _Tema(root, nombre or "oceano")
+        tema.iconos = [ImageTk.PhotoImage(logo(n, _OCEANO), master=root) for n in (16, 32, 48, 256)]  # as icon.ico
         root.iconphoto(True, *tema.iconos)
+    elif nombre and nombre != tema.nombre:
+        tema.activar(nombre)
     return tema
+
+
+def barra_titulo(win: tk.Wm) -> None:
+    """Dark Windows title bar for the dark look. Only cosmetic: any failure is ignored."""
+    oscura = int(TITLE_DARK)
+    if sys.platform != "win32" or oscura == getattr(win, "_barra_oscura", 0):
+        return
+    try:
+        import ctypes
+        win.update_idletasks()
+        hwnd = ctypes.c_void_p(ctypes.windll.user32.GetParent(win.winfo_id()))
+        valor = ctypes.c_int(oscura)
+        ctypes.windll.dwmapi.DwmSetWindowAttribute(hwnd, 20, ctypes.byref(valor), 4)  # immersive dark mode
+        win._barra_oscura = oscura
+    except (OSError, AttributeError, tk.TclError):
+        pass
 
 
 # ------------------------------------------------------------------ layout helpers

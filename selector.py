@@ -67,9 +67,9 @@ class Caja(tk.Frame):
     def __init__(self, padre: tk.Misc, app: Any, boton: str = "Card.TButton") -> None:
         px = tema.px(padre, 1)
         super().__init__(padre, bg=tema.CARD, padx=8 * px, pady=6 * px, highlightthickness=2,
-                         highlightbackground=tema.FOCUS)
+                         highlightbackground=tema.WARN_LINE)
         self.app = app
-        self.texto = tk.Label(self, bg=tema.CARD, fg=tema.FOCUS, font=tema.fuente(11, True))
+        self.texto = tk.Label(self, bg=tema.CARD, fg=tema.WARN, font=tema.fuente(11, True))
         self.texto.pack(fill="x")
         fila = tk.Frame(self, bg=tema.CARD)
         fila.pack(pady=(4 * px, 0))

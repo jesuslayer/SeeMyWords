@@ -396,7 +396,8 @@ class App:
 
     def _build_ui(self) -> None:
         r = self.root
-        tema.aplicar(r)
+        tema.aplicar(r, self.aj["tema"])
+        tema.barra_titulo(r)
         r.title(tr("title"))
         r.minsize(900, 560)
         r.configure(bg=tema.BG)
@@ -460,6 +461,12 @@ class App:
                           style="Card.TCombobox", font=tema.fuente(10))
         ui.pack(fill="x")
         ui.bind("<<ComboboxSelected>>", lambda _e: self.cambiar_ui(NOMBRES_UI[self.ui_var.get()]))
+
+        self._texto(caja, "look", "Sub.Card.TLabel")
+        self.combo_tema = self._combo(caja, "tema", tuple(tema.PALETAS), "look", self.cambiar_tema)
+        self.combo_tema.pack(fill="x")
+        if self.ventana is not None:
+            self.combo_tema.configure(state="disabled")
 
         # vocabulary picker: only when there is a choice
         self._vocabs = [(c, lengua.nombre_vocab(n, i18n.idioma())) for c, n in lengua.vocabularios()]
@@ -526,7 +533,7 @@ class App:
         self._pintar_boton_camara(False)
         self.status.set(f"{tr('r.done_title')}: {video[0]}" if video else tr("st.nopic"))
         self._photo = None
-        self.video.configure(image=self._logo, text="", pady=self._px(12))
+        self.video.configure(image=self._logo, text="", pady=self._px(12), bg=tema.BG)
         self.problema = "sin_imagen"
 
     def _pintar_problema(self) -> None:
@@ -557,8 +564,8 @@ class App:
         """Floats over the picture, where the dark warning goes, so nothing else moves."""
         px = self._px
         caja = self.aviso_lento = tk.Frame(self.root, bg=tema.CARD, padx=px(8), pady=px(3),
-                                           highlightthickness=2, highlightbackground=tema.FOCUS)
-        texto = self.lbl_lento = tk.Label(caja, bg=tema.CARD, fg=tema.FOCUS, font=tema.fuente(11, True))
+                                           highlightthickness=2, highlightbackground=tema.WARN_LINE)
+        texto = self.lbl_lento = tk.Label(caja, bg=tema.CARD, fg=tema.WARN, font=tema.fuente(11, True))
         texto.pack(fill="x")
         caja.bind("<Configure>", lambda e: texto.configure(wraplength=max(e.width - px(32), 100)))
         self.btn_calidad = ttk.Button(caja, style="Card.TButton", command=self.bajar_calidad)
@@ -802,6 +809,14 @@ class App:
         self._set("idioma_ui", codigo)
         self.root.after(10, self._reconstruir)  # fuera del evento del combobox que se va a destruir
 
+    def cambiar_tema(self) -> None:
+        """New look: redraw the controls. Never with the teach window open (it would lose the takes)."""
+        def redibujar() -> None:
+            if self.ventana is None:
+                self._reconstruir()
+                self.combo_tema.focus_set()  # keyboard users stay where they were
+        self.root.after(10, redibujar)  # outside the event of the box that is going to be destroyed
+
     def cambiar_vocab(self, codigo: str) -> None:
         """Cambia de vocabulario (solo con la cámara parada; si no, pregunta)."""
         if codigo == self.aj["vocab"]:
@@ -842,6 +857,7 @@ class App:
                 self.ventana.pagina_mis()
             return
         self.ventana = ensenar.Ventana(self, self.root, pagina)
+        self.combo_tema.configure(state="disabled")  # changing the look would close this window
         self.ventana.focus_force()
 
     def cerrar_ensenar(self) -> None:
@@ -851,6 +867,8 @@ class App:
     def ensenar_cerrado(self) -> None:
         self.ventana = None
         self.ensenando = False
+        if self.combo_tema.winfo_exists():
+            self.combo_tema.configure(state="readonly")
 
     def _capturar(self, arr: np.ndarray, t: float) -> None:
         self.cuadros.put((arr, t))  # camera thread
@@ -955,7 +973,7 @@ class App:
         self._pintar_boton_camara(False)
         self.status.set(tr("st.stopped"))
         self._photo = None
-        self.video.configure(image=self._logo, text=tr("placeholder"), pady=self._px(12))
+        self.video.configure(image=self._logo, text=tr("placeholder"), pady=self._px(12), bg=tema.BG)
 
     def toggle(self) -> None:
         if self.running:
@@ -1030,7 +1048,7 @@ class App:
         imagen = Image.fromarray(cv2.cvtColor(small, cv2.COLOR_BGR2RGB))
         if self._photo is None or (self._photo.width(), self._photo.height()) != size:
             self._photo = ImageTk.PhotoImage(imagen, master=self.root)
-            self.video.configure(image=self._photo, text="", pady=0)
+            self.video.configure(image=self._photo, text="", pady=0, bg=tema.ESCENARIO)
         else:  # same size: overwrite the pixels, much cheaper than a new image per frame
             self._photo.paste(imagen)
 
