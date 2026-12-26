@@ -24,7 +24,10 @@ from __future__ import annotations
 import json
 from pathlib import Path
 
-from ai_edge_litert.interpreter import Interpreter  # noqa: F401  (primero que pandas)
+try:  # optional (old TFLite model only); if installed it must load before pandas/pyarrow
+    import ai_edge_litert.interpreter  # noqa: F401
+except ImportError:
+    pass
 
 import numpy as np
 
@@ -171,6 +174,10 @@ class Reconocedor:
                     raise ModeloNoEncontrado(
                         f"Falta el archivo del modelo:\n{f}\n\nDebe estar en la carpeta "
                         f"«{modelo.parent.relative_to(RAIZ)}» del proyecto.")
+            try:
+                from ai_edge_litert.interpreter import Interpreter
+            except ImportError as exc:
+                raise ModeloNoEncontrado("Este modelo necesita ai-edge-litert (ver requirements.txt).") from exc
             with open(mapa, encoding="utf-8") as fh:
                 self.nombres = {int(v): k for k, v in json.load(fh).items()}
             self._correr = Interpreter(model_path=str(modelo)).get_signature_runner()

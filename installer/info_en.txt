@@ -1,0 +1,5 @@
+This is a test version of SeeMyWords. It makes mistakes, and it is not an interpreter.
+
+It needs Windows 10 (version 1903 or newer), 64-bit. It has only been tested on Windows 11.
+
+Your signs and settings are saved in %USERPROFILE%\SeeMyWords. Updating or removing the app does not delete them.

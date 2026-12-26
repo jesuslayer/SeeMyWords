@@ -16,6 +16,7 @@ from pathlib import Path
 
 import numpy as np
 
+import datos
 import landmarks
 import lengua
 
@@ -38,7 +39,7 @@ class Grabador:
     def __init__(self, cfg: dict, carpeta_data: Path | None = None, n: int | None = None,
                  cuenta_atras: float = CUENTA_ATRAS) -> None:
         self.cfg = cfg
-        self.data = Path(carpeta_data) if carpeta_data else RAIZ / cfg.get("carpeta_datos", "data")
+        self.data = Path(carpeta_data) if carpeta_data else (datos.DATOS if datos.CONGELADO else RAIZ) / cfg.get("carpeta_datos", "data")
         self.n = n or int(cfg.get("sequence_length", 30))
         self.cuenta_atras = cuenta_atras
         self.estado = REPOSO

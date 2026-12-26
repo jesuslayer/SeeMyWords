@@ -20,6 +20,7 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+import datos
 import lengua
 
 FPS = 30
@@ -95,7 +96,7 @@ class Sesion:
     """Grabación de video + .srt. El hilo de la cámara llama `cuadro()`; la interfaz `iniciar()`/`detener()`."""
 
     def __init__(self, carpeta: Path | None = None, fps: int = FPS) -> None:
-        self.carpeta = Path(carpeta) if carpeta else Path(__file__).resolve().parent / "salidas"
+        self.carpeta = Path(carpeta) if carpeta else datos.salidas(Path(__file__).resolve().parent)
         self.fps = fps
         self.activa = False
         self.error: str | None = None
@@ -191,7 +192,7 @@ class EscritorTexto:
     """Escribe el subtítulo actual en un archivo (UTF-8) solo cuando cambia; reemplazo atómico."""
 
     def __init__(self, ruta: Path | None = None) -> None:
-        self.ruta = Path(ruta) if ruta else Path(__file__).resolve().parent / "salidas" / "obs_subtitulo.txt"
+        self.ruta = Path(ruta) if ruta else datos.salidas(Path(__file__).resolve().parent) / "obs_subtitulo.txt"
         self.ultimo: str | None = None
         self._lock = threading.Lock()
 

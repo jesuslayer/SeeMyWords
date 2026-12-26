@@ -21,7 +21,7 @@ Files the app can make:
 | Backup copy (a `.zip` where you choose) | Made only when you press **Save a copy** |
 | Share file (`seemywords_*.zip`) | Made only when you choose to share |
 
-The other files are inside the app folder.
+With the installed app, all these files are inside `%USERPROFILE%\SeeMyWords`. There is also a small technical log there (`.log`), with errors and no video; it is not sent anywhere. If you run the app from source, recordings, subtitles and test files stay in the app folder.
 
 ## Your signs and settings are outside the app folder
 

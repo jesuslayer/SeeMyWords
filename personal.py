@@ -25,7 +25,10 @@ import threading
 import unicodedata
 from pathlib import Path
 
-from ai_edge_litert.interpreter import Interpreter  # noqa: F401  (must come before pandas/pyarrow)
+try:  # optional (old TFLite model only); if installed it must load before pandas/pyarrow
+    import ai_edge_litert.interpreter  # noqa: F401
+except ImportError:
+    pass
 
 import numpy as np
 
@@ -97,6 +100,7 @@ class Extractor:
     """Segment (T,543,3) -> unit vector (1152,) from the Kaggle winner model (previous configuration)."""
 
     def __init__(self, modelo: Path | str = MODELO) -> None:
+        from ai_edge_litert.interpreter import Interpreter
         # «preserve all tensors» is what lets us read an inner layer of a .tflite file
         self._it = Interpreter(model_path=str(modelo), experimental_preserve_all_tensors=True, num_threads=2)
         self._correr = self._it.get_signature_runner()

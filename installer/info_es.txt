@@ -1,0 +1,5 @@
+﻿Esta es una versión de prueba de SeeMyWords. Comete errores y no es un intérprete.
+
+Necesita Windows 10 (versión 1903 o más nueva) de 64 bits. Solo se ha probado en Windows 11.
+
+Tus señas y ajustes se guardan en %USERPROFILE%\SeeMyWords. Actualizar o quitar la aplicación no los borra.

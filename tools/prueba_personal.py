@@ -90,6 +90,9 @@ def reconocidas(capa, datos_: dict, altas: int = 5) -> tuple[int, int, int]:
 
 def actualizacion(base: Path) -> None:
     """Teach with the previous model, switch to the current one and back again."""
+    if not (RAIZ / "config" / "asl" / "config_anterior.json").is_file():
+        print("skipped: update test (the previous model is not in this repository)")
+        return
     viejo, nuevo = config("config_anterior"), config("config")
     if reconocedor.archivos_faltantes(viejo):
         print("skipped: update test (the previous model's files are not here)")

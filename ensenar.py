@@ -36,7 +36,7 @@ import tema
 from i18n import tr
 
 RAIZ = Path(__file__).resolve().parent
-SALIDAS = RAIZ / "salidas"
+SALIDAS = datos.salidas(RAIZ)
 CARPETA_CAPA: Path | None = None    # None = datos.MIS_SENAS (the user folder, see datos.py)
 CARPETA_TOMAS: Path | None = None   # None = <signs folder>/tomas
 

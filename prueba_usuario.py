@@ -14,6 +14,7 @@ from collections import Counter
 from datetime import datetime
 from pathlib import Path
 
+import datos
 import lengua
 
 COLUMNAS = ["time_s", "word", "word_es", "prob", "top3", "answer"]
@@ -24,7 +25,7 @@ class PruebaUsuario:
     def __init__(self, cfg: dict, carpeta: Path | None = None, t0: float | None = None,
                  ahora: datetime | None = None) -> None:
         self.cfg = cfg
-        carpeta = Path(carpeta) if carpeta else Path(__file__).resolve().parent / "salidas"
+        carpeta = Path(carpeta) if carpeta else datos.salidas(Path(__file__).resolve().parent)
         carpeta.mkdir(parents=True, exist_ok=True)
         marca = (ahora or datetime.now()).strftime("%Y%m%d_%H%M%S")
         self.ruta = carpeta / f"prueba_usuario_{marca}.csv"

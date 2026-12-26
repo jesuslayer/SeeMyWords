@@ -5,6 +5,8 @@ Si falta una clave en el idioma activo se usa inglés, y si tampoco está, la pr
 """
 from __future__ import annotations
 
+import sys
+
 IDIOMAS = ("en", "es")
 _actual = "en"
 
@@ -380,6 +382,22 @@ TEXTOS: dict[str, dict[str, str]] = {
         "e.mask": "The mask could not start, so for safety the camera is not shown.\n\n{e}",
     },
 }
+
+
+if getattr(sys, "frozen", False):  # installed app: the output folder is in the user folder
+    _SAL = "%USERPROFILE%\\SeeMyWords\\salidas"
+    TEXTOS["es"].update({
+        "s2.file": "Archivo: {f} (en la carpeta «SeeMyWords\\salidas» de tu usuario)",
+        "r.help": f"Guarda video (.mp4) y subtítulos (.srt) en {_SAL}",
+        "o.help": f"Escribe {_SAL}\\obs_subtitulo.txt. En OBS: Fuente → Texto (GDI+) → «Leer desde archivo».",
+        "d.no_folder": "SeeMyWords no pudo usar tu carpeta de usuario, así que no puede guardar señas ni ajustes.",
+    })
+    TEXTOS["en"].update({
+        "s2.file": "File: {f} (in the \"SeeMyWords\\salidas\" folder of your user folder)",
+        "r.help": f"Saves a video (.mp4) and subtitles (.srt) in {_SAL}",
+        "o.help": f"Writes {_SAL}\\obs_subtitulo.txt. In OBS: Source → Text (GDI+) → \"Read from file\".",
+        "d.no_folder": "SeeMyWords could not use your user folder, so it cannot save signs or settings.",
+    })
 
 
 def set_idioma(codigo: str) -> str:

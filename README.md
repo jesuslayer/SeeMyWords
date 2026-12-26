@@ -50,7 +50,31 @@ Please note:
 - Deaf signers have **not** tested it.
 - It was tested **only on Windows 11**.
 
-## Model files
+## Install
+
+For most people. No Python needed. You need 64-bit Windows 10 (1903 or newer) or Windows 11, and a webcam. It has only been tested on Windows 11.
+
+1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.0/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
+2. Open it. No administrator password is needed.
+3. Start **SeeMyWords** from the Start menu. The sign model is already inside.
+
+### The blue "Windows protected your PC" screen
+
+The installer is **not signed yet**, so Windows SmartScreen does not know who made it and shows this screen. Some antivirus programs may warn too.
+
+Check the file first. In PowerShell, in your Downloads folder, run:
+
+```powershell
+Get-FileHash .\SeeMyWords-Setup.exe -Algorithm SHA256
+```
+
+The long code must be the same as in `SHA256SUMS.txt` on the Releases page (capital or small letters do not matter). This shows the file arrived complete and unchanged. It does not prove who made it.
+
+Only if you downloaded it from this project's Releases page **and** the code matches: press **More info**, then **Run anyway**. Otherwise, delete the file.
+
+To remove the app, use Windows **Settings** > **Apps**. Your signs and settings are **not** deleted.
+
+## Model files (only to install from source)
 
 Model files are **not** in this Git repository. They are too large for it.
 
@@ -63,7 +87,7 @@ Without this file, the app cannot recognize signs.
 The app checks that the file is the right one. Its SHA-256 is:
 `add0e609bf1c8d4ebbe82c68b78323f847c638e8421333cdc90bb1c0c696f3ba`
 
-## Install
+## Install from source (developers)
 
 You need Windows 11, a webcam, [Python 3.11](https://www.python.org/downloads/) and [Git](https://git-scm.com/). The download is large (more than 1 GB is possible).
 
@@ -80,6 +104,14 @@ py -3.11 -m venv .venv
 5. Open `SeeMyWords.bat`, or run `.\.venv\Scripts\python.exe app.py`.
 
 The app starts in English. To change the language, scroll down the side panel to the language list.
+
+`requirements.txt` includes `requirements-app.txt` (what the app needs to run) and adds the training tools. To run the app only, `requirements-app.txt` is enough.
+
+To build the installer (needs [uv](https://docs.astral.sh/uv/) and [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```powershell
+uv run --no-project --managed-python --python 3.11 tools\construir.py
+```
 
 ## Use
 

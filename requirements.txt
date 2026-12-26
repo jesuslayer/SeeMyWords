@@ -1,9 +1,5 @@
-# Pinned versions. Python 3.11. numpy MUST stay 1.26.4 (mediapipe 0.10.21 needs it).
-mediapipe==0.10.21
-opencv-contrib-python==4.11.0.86  # the same one mediapipe installs
-numpy==1.26.4
-pillow==13.0.0  # draws the subtitles
-protobuf==4.25.9  # mediapipe needs <5
+# For developers: the app (requirements-app.txt) plus the old TFLite model, dataset tools and training.
+-r requirements-app.txt
 # TFLite runtime. Import it BEFORE pandas/pyarrow.
 ai-edge-litert==2.4.1
 # Only for dataset tools and training
@@ -16,4 +12,3 @@ six==1.17.0
 #   pip install torch==2.5.1+cu121 --index-url https://download.pytorch.org/whl/cu121
 torch==2.5.1
 onnx==1.17.0
-onnxruntime==1.20.1

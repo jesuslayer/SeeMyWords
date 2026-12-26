@@ -51,7 +51,31 @@ Ten en cuenta:
 - **No** lo han probado personas Sordas.
 - Se probó **solo en Windows 11**.
 
-## Archivos del modelo
+## Instalar
+
+Para la mayoría de la gente. No necesitas Python. Necesitas Windows 10 de 64 bits (1903 o más nuevo) o Windows 11, y una cámara web. Solo se ha probado en Windows 11.
+
+1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.2.0/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
+2. Ábrelo. No pide contraseña de administrador.
+3. Abre **SeeMyWords** desde el menú Inicio. El modelo de señas ya viene dentro.
+
+### La pantalla azul «Windows protegió su PC»
+
+El instalador **todavía no está firmado**, así que Windows SmartScreen no sabe quién lo hizo y muestra esta pantalla. Algún antivirus también puede avisar.
+
+Primero comprueba el archivo. En PowerShell, en tu carpeta de Descargas, ejecuta:
+
+```powershell
+Get-FileHash .\SeeMyWords-Setup.exe -Algorithm SHA256
+```
+
+El código largo debe ser igual al de `SHA256SUMS.txt` en la página de Releases (da igual mayúsculas o minúsculas). Eso muestra que el archivo llegó completo y sin cambios. No demuestra quién lo hizo.
+
+Solo si lo descargaste de la página de Releases de este proyecto **y** el código coincide: pulsa **Más información** y luego **Ejecutar de todas formas**. Si no, borra el archivo.
+
+Para quitar la aplicación: **Configuración** de Windows > **Aplicaciones**. Tus señas y ajustes **no** se borran.
+
+## Archivos del modelo (solo para instalar desde el código)
 
 Los modelos **no** están en el repositorio de Git porque son grandes.
 
@@ -61,7 +85,7 @@ Los modelos **no** están en el repositorio de Git porque son grandes.
 
 Sin este archivo no se reconocen señas.
 
-## Instalar
+## Instalar desde el código (para programadores)
 
 Necesitas Windows 11, una cámara web, [Python 3.11](https://www.python.org/downloads/) y [Git](https://git-scm.com/). La descarga es grande (puede pasar de 1 GB).
 
@@ -76,6 +100,14 @@ py -3.11 -m venv .venv
 
 4. Pon `unificado.onnx` en `config\asl` (ver arriba).
 5. Abre `SeeMyWords.bat`.
+
+`requirements.txt` incluye `requirements-app.txt` (lo que la app necesita para funcionar) y añade las herramientas de entrenamiento. Para solo usar la app basta `requirements-app.txt`.
+
+Para crear el instalador (necesita [uv](https://docs.astral.sh/uv/) e [Inno Setup 6](https://jrsoftware.org/isinfo.php)):
+
+```powershell
+uv run --no-project --managed-python --python 3.11 tools\construir.py
+```
 
 ## Usar
 

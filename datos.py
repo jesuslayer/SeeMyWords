@@ -12,10 +12,12 @@ from __future__ import annotations
 import json
 import os
 import shutil
+import sys
 import tempfile
 from pathlib import Path
 
 FORMATO = 1  # format of a word folder ("formato" in meta.json)
+CONGELADO = bool(getattr(sys, "frozen", False))  # installed .exe: never write next to the code
 
 
 def _carpeta() -> Path:
@@ -36,6 +38,11 @@ DATOS: Path
 MIS_SENAS: Path
 AJUSTES: Path
 _apuntar(_carpeta())
+
+
+def salidas(app_dir: Path) -> Path:
+    """Recordings, OBS text and test files. Installed app: in the user folder, as updates replace the app."""
+    return (DATOS if CONGELADO else Path(app_dir)) / "salidas"
 
 
 def formato_de(carpeta_palabra: Path) -> int:
@@ -114,7 +121,8 @@ def migrar(origen: Path) -> dict:
     res: dict = {"copiados": 0, "fallos": [], "sin_carpeta": False}
     if not _se_puede_escribir(DATOS):
         res["sin_carpeta"] = True
-        _apuntar(origen)  # keep working from the old place
+        if not CONGELADO:
+            _apuntar(origen)  # keep working from the old place
         return res
     try:
         if origen.resolve() == DATOS.resolve():

@@ -14,7 +14,11 @@ if __name__ == "__main__" and "--selftest" in sys.argv:
     atexit.register(shutil.rmtree, os.environ["SEEMYWORDS_DATA"], True)
 
 # IMPORTANTE: LiteRT va primero que cualquier otra librería (pandas/pyarrow lo rompen si llegan antes).
-import ai_edge_litert  # noqa: F401  isort:skip
+# Optional: only the old TFLite model needs it, the installer does not ship it.
+try:
+    import ai_edge_litert  # noqa: F401  isort:skip
+except ImportError:
+    pass
 
 import argparse
 import queue
@@ -50,9 +54,10 @@ import segmentador
 import subtitulos
 import tema
 from i18n import tr
+from version import VERSION
 
 RAIZ = Path(__file__).resolve().parent
-SALIDAS = RAIZ / "salidas"
+SALIDAS = datos.salidas(RAIZ)
 ANCHO, ALTO = 640, 480  # a 480p la webcam da ~30 fps (a 720p ~10)
 
 QUALITY = {"rapida": 0, "normal": 1, "alta": 2}
@@ -408,7 +413,7 @@ class App:
         self.hide_var = tk.BooleanVar(value=self.hide_face)
         self._marca(caja, "hide_face", self.hide_var, self.on_hide)
         self.checks["face"].configure(state="disabled" if self.hide_face else "normal")
-        self._texto(caja, "footer", "Sub.Card.TLabel")
+        self._texto(caja, estilo="Sub.Card.TLabel", text=f"{tr('footer')}\nSeeMyWords {VERSION}")
 
         # interface language (always bilingual)
         caja = self._tarjeta(side, "card.language")
