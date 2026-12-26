@@ -54,7 +54,21 @@ Ten en cuenta:
 
 ## Instalar
 
-Para la mayoría de la gente. No necesitas Python. Necesitas Windows 10 de 64 bits (1903 o más nuevo) o Windows 11, y una cámara web. Solo se ha probado en Windows 11.
+Para la mayoría de la gente. No necesitas Python.
+
+**Lo que necesita tu PC**
+
+| | Mínimo (usa calidad **Rápida**) | Recomendado (calidad **Normal**) |
+|---|---|---|
+| Windows | 10, versión 1903 o más nueva, 64 bits | 11, 64 bits |
+| Procesador | Intel Core i5 de 8.ª generación o parecido | Intel Core i5 de 12.ª generación, AMD Ryzen 5 5600 o más nuevo |
+| Memoria | 8 GB | 8 GB o más |
+| Espacio libre | 1 GB | 1 GB |
+| Cámara web | 640 x 480, 30 imágenes por segundo | La misma, con buena luz |
+
+No hace falta tarjeta gráfica. Después de instalarlo, no necesita internet. No funciona en Mac, Linux, teléfonos ni tabletas.
+
+Esta tabla es una **estimación**. Solo lo probamos en una PC con Windows 11 (Intel Core i9-13900HX) y limitamos el programa a sus núcleos más lentos para imitar una PC más antigua. Ahí, la calidad Rápida dio unas 15 imágenes por segundo, lo mínimo que recomendamos. Si tu PC va muy lenta, el programa te avisa. Cuéntanos cómo funciona en la tuya.
 
 1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.0/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Ábrelo. No pide contraseña de administrador.
