@@ -67,9 +67,9 @@ For most people. No Python needed.
 
 No graphics card is needed. After you install it, no internet is needed. It does not run on Mac, Linux, phones or tablets.
 
-This table is an **estimate**. We only tested one Windows 11 PC (Intel Core i9-13900HX), and we limited the app to its slower cores to copy an older PC. There, Fast quality ran at about 15 pictures per second, the least we recommend. If your PC is too slow, the app tells you. Tell us how it runs on your PC.
+This table is an **estimate**. We only tested one Windows 11 PC (Intel Core i9-13900HX), and we limited the app to its slower cores to copy an older PC. There, Fast quality ran at about 15 pictures per second, the least we recommend. If your PC is too slow, the app tells you. Tell us how it runs on your PC: tick **Technical details (FPS)** in the **Show** card to see the speed.
 
-1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.0/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Download [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.1/SeeMyWords-Setup.exe) (132 MB). All versions are on the [Releases page](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Open it. No administrator password is needed.
 3. Start **SeeMyWords** from the Start menu. The sign model is already inside.
 

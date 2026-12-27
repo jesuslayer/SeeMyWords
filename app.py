@@ -446,6 +446,8 @@ class App:
         self.vars = {n: tk.BooleanVar(value=self.aj[n]) for n in ("hands", "face", "pose")}
         self.checks = {key: self._marca(caja, f"show.{key}", self.vars[key], self.sync_flags)
                        for key in ("hands", "face", "pose")}
+        self.det_var = tk.BooleanVar(value=self.aj["detalles"])
+        self._marca(caja, "show.details", self.det_var, lambda: self._set("detalles", self.det_var.get()))
 
         caja = self._tarjeta(side, "privacy")
         self.hide_var = tk.BooleanVar(value=self.hide_face)
@@ -647,7 +649,7 @@ class App:
                   command=self._ritmo_movido).pack(fill="x")
         self._texto(caja, "s.pace_help", "Sub.Card.TLabel")
 
-        # grabar sesión + OBS
+        # grabar sesión
         caja = self._tarjeta(p, "card.record")
         self.btn_rec = ttk.Button(caja, text=tr("r.stop") if self.sesion.activa else tr("r.start"),
                                   style="Card.Rojo.TButton", command=self.toggle_rec)
@@ -655,9 +657,13 @@ class App:
         self.burn_var = tk.BooleanVar(value=self.aj["sub_en_video"])
         self._marca(caja, "r.burn", self.burn_var, self.sync_subs)
         self._texto(caja, "r.help", "Sub.Card.TLabel")
+        # subtitles for a stream: a text file that OBS reads
+        caja = self._tarjeta(p, "card.obs")
         self.obs_var = tk.BooleanVar(value=self.aj["obs"])
         self._marca(caja, "o.send", self.obs_var, self.sync_subs)
         self._texto(caja, "o.help", "Sub.Card.TLabel")
+        self.btn_ruta = ttk.Button(caja, text=tr("o.copy"), style="Card.TButton", command=self.copiar_ruta_obs)
+        self.btn_ruta.pack(fill="x", pady=(px(4), 0))
 
         # modo prueba con usuario
         caja = self._tarjeta(p, "card.test")
@@ -695,6 +701,13 @@ class App:
         self.aj["obs"] = self.obs_var.get()
         self._actualizar_textos_subs()
         self._guardar()
+
+    def copiar_ruta_obs(self) -> None:
+        self.obs.escribir("")  # OBS can only pick a file that exists
+        self.obs.ultimo = None  # the current subtitle, if any, is written again
+        self.root.clipboard_clear()
+        self.root.clipboard_append(str(self.obs.ruta))
+        self.btn_ruta.configure(text=tr("o.copied"))
 
     def _ritmo_movido(self, valor: str) -> None:
         idx = int(round(float(valor)))
@@ -1021,13 +1034,17 @@ class App:
                 extra = ""
                 if self.sesion.activa:
                     extra += "● REC · "
-                if sub is not None:
+                if not self.aj["detalles"]:
+                    self.status.set(extra + tr("st.on"))
+                    item = None  # shown: speed and detection figures are only for those who ask
+                elif sub is not None:
                     extra += ("● " if sub["cap"] else "") + tr("st.sign") + ": " + (
                         f"{sub['ultima'][0]} {100 * sub['ultima'][1]:.0f}%" if sub["ultima"] else "—") + " · "
-                self.status.set(extra + tr("st.line", fps=item["fps"], manos=item["hands"],
-                                           cara=tr("yes" if item["face"] else "no"),
-                                           pose=tr("yes" if item["pose"] else "no"),
-                                           rostro=self._mask_txt(item["mask"])))
+                if item:
+                    self.status.set(extra + tr("st.line", fps=item["fps"], manos=item["hands"],
+                                               cara=tr("yes" if item["face"] else "no"),
+                                               pose=tr("yes" if item["pose"] else "no"),
+                                               rostro=self._mask_txt(item["mask"])))
         # no frame for a while: read() or the opening is stuck. Frames that come late still count.
         if (self.running and self._ultimo_cuadro is not None and self.problema != "sin_imagen"
                 and time.perf_counter() - self._ultimo_cuadro > SIN_IMAGEN_S):

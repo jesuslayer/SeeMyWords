@@ -17,7 +17,7 @@ TEXTOS: dict[str, dict[str, str]] = {
         "placeholder": "Pulsa «Subtítulos en vivo» y haz una seña.",
         "tagline": "Tus señas, en palabras",
         "card.language": "Idioma", "card.subs": "Subtítulos", "card.look": "Aspecto de los subtítulos",
-        "card.record": "Grabar y OBS", "card.test": "Probar",
+        "card.record": "Grabar un video", "card.obs": "Subtítulos para tu stream (OBS)", "card.test": "Probar",
         "ui_lang": "Idioma de la interfaz / Interface language",
         "look": "Estilo", "look.oceano": "Océano", "look.rosa": "Rosa papel", "look.oscuro": "Oscuro",
         "camera": "Cámara",
@@ -39,7 +39,8 @@ TEXTOS: dict[str, dict[str, str]] = {
         "w.slow_fast": "⚠ Tu PC va lento y puede perder señas. Pon más luz y cierra otros programas que usen la cámara.",
         "w.slow_btn": "Cambiar a calidad {c}",
         "st.opening": "Abriendo cámara…",
-        "st.nopic": "Sin imagen",
+        "st.nopic": "Sin imagen", "st.on": "Cámara encendida",
+        "show.details": "Datos técnicos (FPS)",
         "w.nopic": "{n} no da imagen. Elige otra cámara o cierra otros programas que la usen.",
         "w.same": "Esta cámara siempre muestra la misma imagen. ¿Es la correcta?",
         "w.nocam": "No se encontró ninguna cámara. Conecta una y pulsa Probar otra vez.",
@@ -187,8 +188,10 @@ TEXTOS: dict[str, dict[str, str]] = {
         "r.error": "Aviso: {e}",
         "r.err_title": "Grabación",
         # OBS
-        "o.send": "Enviar a OBS (archivo de texto)",
-        "o.help": "Escribe salidas\\obs_subtitulo.txt. En OBS: Fuente → Texto (GDI+) → «Leer desde archivo».",
+        "o.send": "Enviar los subtítulos a OBS",
+        "o.help": ("1. Pulsa Copiar ruta.\n2. En OBS, añade una fuente Texto (GDI+) y marca «Leer desde archivo».\n"
+                   "3. Pega la ruta."),
+        "o.copy": "Copiar ruta del archivo", "o.copied": "✓ Ruta copiada",
         # modo prueba
         "t.mode": "Modo prueba",
         "t.help": "Para probar con una persona: marca si cada palabra fue correcta. Solo guarda texto.",
@@ -225,7 +228,7 @@ TEXTOS: dict[str, dict[str, str]] = {
         "placeholder": "Press \"Live subtitles\", then sign a word.",
         "tagline": "Your signs, as words",
         "card.language": "Language", "card.subs": "Subtitles", "card.look": "Subtitle look",
-        "card.record": "Record and OBS", "card.test": "Testing",
+        "card.record": "Record a video", "card.obs": "Subtitles for your stream (OBS)", "card.test": "Testing",
         "ui_lang": "Idioma de la interfaz / Interface language",
         "look": "Style", "look.oceano": "Ocean", "look.rosa": "Pink paper", "look.oscuro": "Dark",
         "camera": "Camera",
@@ -246,7 +249,8 @@ TEXTOS: dict[str, dict[str, str]] = {
         "w.slow_fast": "⚠ Your PC is running slowly, so signs may be missed. Add more light and close other programs that use the camera.",
         "w.slow_btn": "Change to {c} quality",
         "st.opening": "Opening camera…",
-        "st.nopic": "No picture",
+        "st.nopic": "No picture", "st.on": "Camera on",
+        "show.details": "Technical details (FPS)",
         "w.nopic": "{n} gives no picture. Choose another camera or close other programs that use it.",
         "w.same": "This camera always shows the same picture. Is it the right one?",
         "w.nocam": "No camera found. Plug one in and press Try again.",
@@ -384,8 +388,10 @@ TEXTOS: dict[str, dict[str, str]] = {
         "r.open_q": "Open the folder now?",
         "r.error": "Warning: {e}",
         "r.err_title": "Recording",
-        "o.send": "Send to OBS (text file)",
-        "o.help": "Writes salidas\\obs_subtitulo.txt. In OBS: Source → Text (GDI+) → \"Read from file\".",
+        "o.send": "Send subtitles to OBS",
+        "o.help": ("1. Press Copy file path.\n2. In OBS, add a Text (GDI+) source and tick \"Read from file\".\n"
+                   "3. Paste the path."),
+        "o.copy": "Copy file path", "o.copied": "✓ Path copied",
         "t.mode": "Test mode",
         "t.help": "To test with a person: mark whether each word was right. Saves text only.",
         "t.prompt": "Correct?  ✓ Enter · ✗ Backspace · ↷ Space",
@@ -422,13 +428,11 @@ if getattr(sys, "frozen", False):  # installed app: the output folder is in the 
     TEXTOS["es"].update({
         "s2.file": "Archivo: {f} (en la carpeta «SeeMyWords\\salidas» de tu usuario)",
         "r.help": f"Guarda video (.mp4) y subtítulos (.srt) en {_SAL}",
-        "o.help": f"Escribe {_SAL}\\obs_subtitulo.txt. En OBS: Fuente → Texto (GDI+) → «Leer desde archivo».",
         "d.no_folder": "SeeMyWords no pudo usar tu carpeta de usuario, así que no puede guardar señas ni ajustes.",
     })
     TEXTOS["en"].update({
         "s2.file": "File: {f} (in the \"SeeMyWords\\salidas\" folder of your user folder)",
         "r.help": f"Saves a video (.mp4) and subtitles (.srt) in {_SAL}",
-        "o.help": f"Writes {_SAL}\\obs_subtitulo.txt. In OBS: Source → Text (GDI+) → \"Read from file\".",
         "d.no_folder": "SeeMyWords could not use your user folder, so it cannot save signs or settings.",
     })
 

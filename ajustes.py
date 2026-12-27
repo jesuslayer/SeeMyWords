@@ -33,6 +33,7 @@ POR_DEFECTO: dict = {
     "vocab": "asl",        # carpeta de config/ del vocabulario elegido
     "formar_frases": True, "donar_sin_cara": True,
     "tema": "oceano",      # look of the app (older versions ignore it)
+    "detalles": False,     # speed and detection figures under the picture
     "cand": True,          # show each recognised word with its percentage
     "umbral_modelo": {},   # {vocabulary: model version the saved threshold belongs to}
 }

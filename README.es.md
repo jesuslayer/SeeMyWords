@@ -68,9 +68,9 @@ Para la mayoría de la gente. No necesitas Python.
 
 No hace falta tarjeta gráfica. Después de instalarlo, no necesita internet. No funciona en Mac, Linux, teléfonos ni tabletas.
 
-Esta tabla es una **estimación**. Solo lo probamos en una PC con Windows 11 (Intel Core i9-13900HX) y limitamos el programa a sus núcleos más lentos para imitar una PC más antigua. Ahí, la calidad Rápida dio unas 15 imágenes por segundo, lo mínimo que recomendamos. Si tu PC va muy lenta, el programa te avisa. Cuéntanos cómo funciona en la tuya.
+Esta tabla es una **estimación**. Solo lo probamos en una PC con Windows 11 (Intel Core i9-13900HX) y limitamos el programa a sus núcleos más lentos para imitar una PC más antigua. Ahí, la calidad Rápida dio unas 15 imágenes por segundo, lo mínimo que recomendamos. Si tu PC va muy lenta, el programa te avisa. Cuéntanos cómo funciona en la tuya: marca **Datos técnicos (FPS)** en la tarjeta **Mostrar** para ver la velocidad.
 
-1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.0/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
+1. Descarga [**SeeMyWords-Setup.exe**](https://github.com/jesuslayer/SeeMyWords/releases/download/v0.3.1/SeeMyWords-Setup.exe) (132 MB). Todas las versiones están en la [página de Releases](https://github.com/jesuslayer/SeeMyWords/releases).
 2. Ábrelo. No pide contraseña de administrador.
 3. Abre **SeeMyWords** desde el menú Inicio. El modelo de señas ya viene dentro.
 
